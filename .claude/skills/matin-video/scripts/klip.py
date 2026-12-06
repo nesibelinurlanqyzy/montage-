@@ -11,7 +11,8 @@
 
 Жоспардағы сахна өрістері:
   "clip": "Бастапқы/x/v01.mp4"      видео (дыбысы өшіріледі); "clip_start": 2.0, "clip_end": 9.4 — видеоның қай бөлігі;
-                                    "pingpong": true — қысқа болса алға-кері ойнату
+                                    "pingpong": true — қысқа болса алға-кері ойнату;
+                                    "cont": true — алдыңғы сахнаның видеосы үзілмей жалғасады
   "photo": "Бастапқы/x/01.jpg"      видео болмаса — фото, баяу жақындайды
   "flash": {"text": "100 000 КМ", "at": "Жүз", "y": 1250}   at — сол сөз айтылғанда шығады
 """
@@ -111,6 +112,12 @@ class Klip:
         for i, (sc, (a, b)) in enumerate(zip(plan["scenes"], self.sp)):
             p = os.path.join(wd, "seg%02d.mp4" % i)
             need = (b - a) + XF + 0.2
+            if sc.get("cont") and i:  # алдыңғы сахнаның видеосы үзілмей жалғасады
+                pa = self.sp[i - 1][0] - (XF if i - 1 else 0)
+                prev = plan["scenes"][i - 1]
+                sc = dict(sc, clip=prev["clip"], clip_end=prev.get("clip_end"),
+                          clip_start=round(float(prev.get("_st", prev.get("clip_start", 0))) + (a - XF) - pa, 3))
+                plan["scenes"][i]["_st"] = sc["clip_start"]
             key = repr((sc.get("clip"), sc.get("photo"), sc.get("clip_start"), sc.get("clip_end"), sc.get("pingpong"), round(need, 2)))
             kp = p + ".key"
             if not (os.path.exists(p) and os.path.exists(kp) and open(kp).read() == key):
