@@ -10,7 +10,8 @@
 Алдымен: matin.py voice Мәтін/<аты>.json  (дауыс + уақыт кестесі)
 
 Жоспардағы сахна өрістері:
-  "clip": "Бастапқы/x/v01.mp4"      видео (дыбысы өшіріледі); "clip_start": 2.0, "clip_end": 9.4 — видеоның қай бөлігі
+  "clip": "Бастапқы/x/v01.mp4"      видео (дыбысы өшіріледі); "clip_start": 2.0, "clip_end": 9.4 — видеоның қай бөлігі;
+                                    "pingpong": true — қысқа болса алға-кері ойнату
   "photo": "Бастапқы/x/01.jpg"      видео болмаса — фото, баяу жақындайды
   "flash": {"text": "100 000 КМ", "at": "Жүз", "y": 1250}   at — сол сөз айтылғанда шығады
 """
@@ -43,9 +44,15 @@ def make_segment(sc, need, out):
         src = sc["clip"]
         st = float(sc.get("clip_start", 0))
         L = max(0.1, float(sc.get("clip_end") or dur_of(src)) - st)
-        k = max(1.0, need / L)  # жетпесе — баяулату
-        vf = "setpts=%.4f*(PTS-STARTPTS),%s,fps=%d" % (k, cover, FPS)
-        cmd = ["ffmpeg", "-v", "error", "-y", "-ss", str(st), "-t", "%.3f" % L, "-i", src, "-map", "0:v:0", "-vf", vf,
+        if sc.get("pingpong") and L < need:  # алға + кері, сосын керек болса баяулату
+            k = max(1.0, need / (2 * L))
+            vf = ("[0:v:0]setpts=PTS-STARTPTS,split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1,"
+                  "setpts=%.4f*PTS,%s,fps=%d[o]" % (k, cover, FPS))
+            vmap = ["-filter_complex", vf, "-map", "[o]"]
+        else:
+            k = max(1.0, need / L)  # жетпесе — баяулату
+            vmap = ["-map", "0:v:0", "-vf", "setpts=%.4f*(PTS-STARTPTS),%s,fps=%d" % (k, cover, FPS)]
+        cmd = ["ffmpeg", "-v", "error", "-y", "-ss", str(st), "-t", "%.3f" % L, "-i", src] + vmap + [
                "-t", "%.3f" % need, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", out]
     else:
         n = int(need * FPS) + 2
@@ -104,7 +111,7 @@ class Klip:
         for i, (sc, (a, b)) in enumerate(zip(plan["scenes"], self.sp)):
             p = os.path.join(wd, "seg%02d.mp4" % i)
             need = (b - a) + XF + 0.2
-            key = repr((sc.get("clip"), sc.get("photo"), sc.get("clip_start"), sc.get("clip_end"), round(need, 2)))
+            key = repr((sc.get("clip"), sc.get("photo"), sc.get("clip_start"), sc.get("clip_end"), sc.get("pingpong"), round(need, 2)))
             kp = p + ".key"
             if not (os.path.exists(p) and os.path.exists(kp) and open(kp).read() == key):
                 make_segment(sc, need, p)
