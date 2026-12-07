@@ -1,0 +1,236 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:R;src:url(Rubik.ttf);font-weight:300 900}
+@font-face{font-family:H;src:url(Caveat.ttf);font-weight:400 700}
+:root{--bg:#F8F7F2;--blue:#3563E9;--lb:#DCE8FF;--or:#FF6B35;--ink:#171717}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+#bg{position:absolute;inset:0;background-color:var(--bg);
+ background-image:linear-gradient(rgba(53,99,233,.07) 2px,transparent 2px),linear-gradient(90deg,rgba(53,99,233,.07) 2px,transparent 2px);
+ background-size:60px 60px;background-position:-2px -2px}
+#glow{position:absolute;left:0;top:0;width:1080px;height:1920px;background:radial-gradient(600px 600px at 470px 880px,rgba(220,232,255,.75),rgba(220,232,255,0) 70%)}
+/* SAFE ZONE: X 65–880, Y 250–1520 — всё содержимое внутри и обрезается */
+#safe{position:absolute;left:65px;top:250px;width:815px;height:1270px;overflow:hidden;font-family:R,sans-serif;color:var(--ink)}
+.a{position:absolute;transform-origin:50% 50%;will-change:transform}
+.scene{position:absolute;inset:0}
+#cap{position:absolute;left:10px;right:10px;top:128px;height:170px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:6px 16px;
+ font:700 56px/1.12 R;letter-spacing:-1px;text-align:center}
+#cap span{display:inline-block;white-space:nowrap}
+#cap span.k{background:var(--blue);color:#fff;padding:0 14px 4px;border-radius:14px}
+#cap span.o{color:var(--or)}
+#hook{left:0;top:0;width:815px;text-align:center;font:800 150px/1 R;color:var(--or);letter-spacing:-3px;white-space:nowrap}
+#hookpill{left:212px;top:8px;width:390px;height:96px;border-radius:999px;background:#fff;border:5px solid var(--or);box-shadow:0 10px 30px rgba(255,107,53,.18)}
+.card{background:#fff;border-radius:34px;box-shadow:0 18px 50px rgba(23,23,23,.08),0 2px 0 rgba(23,23,23,.04);border:2px solid rgba(53,99,233,.10)}
+.bcard{background:var(--blue);border-radius:36px;color:#fff;box-shadow:0 24px 60px rgba(53,99,233,.35)}
+.lcard{background:var(--lb);border-radius:30px}
+.ico{width:110px;height:110px;border-radius:28px;background:var(--lb);display:flex;align-items:center;justify-content:center;flex:none}
+.row{display:flex;align-items:center;gap:26px;padding:0 34px;font:700 44px/1.1 R}
+.chk{width:62px;height:62px;border-radius:18px;border:5px solid var(--blue);display:flex;align-items:center;justify-content:center;flex:none;background:#fff}
+.hand{font:700 76px/1 H;color:var(--blue);white-space:nowrap}
+svg{overflow:visible}
+</style></head><body>
+<div id="bg"></div><div id="glow"></div>
+<div id="safe">
+ <svg id="deco" class="a" style="left:0;top:0" width="815" height="1270"></svg>
+ <div id="scenes"></div>
+ <div id="cap"></div>
+ <div id="hookpill" class="a"></div>
+ <div id="hook" class="a">500 000 ₸</div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const P=(t,a,d)=>cl((t-a)/d);
+const oc=x=>1-Math.pow(1-x,3);
+const iob=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const ob=x=>{const c1=1.70158,c3=c1+1;return x<=0?0:1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const lerp=(a,b,k)=>a+(b-a)*k;
+let D; const EL={};
+function mk(parent,html){const d=document.createElement('div');d.innerHTML=html.trim();const e=d.firstChild;parent.appendChild(e);return e}
+const CH=w=>`<img src="char.png" style="width:${w}px;display:block">`;
+const SPARK=(c,s)=>`<svg width="${s}" height="${s}" viewBox="-50 -50 100 100"><path d="M0-48C6-12 12-6 48 0C12 6 6 12 0 48C-6 12-12 6-48 0C-12-6-6-12 0-48Z" fill="${c}"/></svg>`;
+const I={
+ home:`<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#3563E9" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M8 30L32 10L56 30"/><path d="M15 26V54H49V26"/><path d="M27 54V40H37V54"/></svg>`,
+ app:`<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#3563E9" stroke-width="6" stroke-linecap="round"><rect x="6" y="10" width="52" height="44" rx="8"/><path d="M6 22H58"/><path d="M16 34H30M16 44H44"/><circle cx="40" cy="34" r="4" fill="#3563E9"/></svg>`,
+ code:`<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#3563E9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16L6 32L22 48M42 16L58 32L42 48M36 10L28 54"/></svg>`,
+ cut:`<svg width="70" height="70" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><circle cx="16" cy="46" r="9"/><circle cx="16" cy="18" r="9"/><path d="M23 41L56 12M23 23L56 52"/></svg>`,
+ anim:`<svg width="70" height="70" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="52" height="44" rx="10"/><path d="M26 22L44 32L26 42Z" fill="#fff"/></svg>`,
+ web:`<svg width="70" height="70" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><circle cx="32" cy="32" r="25"/><path d="M7 32H57M32 7C20 22 20 42 32 57M32 7C44 22 44 42 32 57"/></svg>`,
+ tick:`<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21L17 30L33 11"/></svg>`,
+ arrow:`<svg width="70" height="70" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8V54M14 38L32 56L50 38"/></svg>`,
+};
+// рукописная линия: path, рисуется через dashoffset
+function hand(parent,x,y,w,h,d,col,sw){const e=mk(parent,`<svg class="a" style="left:${x}px;top:${y}px" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/></svg>`);const p=e.querySelector('path');e._p=p;return e}
+function drawP(e,k){const p=e._p;const L=e._L||(e._L=p.getTotalLength());p.style.strokeDasharray=L;p.style.strokeDashoffset=L*(1-k);e.style.opacity=k>0?1:0}
+function setT(e,x,y,s=1,r=0,o=1){e.style.transform=`translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;e.style.opacity=o}
+function pop(e,t,a,{dx=0,dy=40,s0=.6,r=0,dur=.5}={}){const k=P(t,a,dur);const b=ob(k);setT(e,dx*(1-oc(k)),dy*(1-oc(k)),lerp(s0,1,b),r*(1-oc(k)),cl(k*3))}
+
+window.setup=function(d){D=d;const S=$('#scenes');
+ // ---------- A: дома, Claude, 500 000
+ const A=EL.A=mk(S,`<div class="scene"></div>`);
+ EL.house=hand(A,120,300,575,560,'M30 260 L287 40 L545 260 M80 220 V540 H495 V220','#3563E9',10);
+ EL.homeIco=mk(A,`<div class="a card" style="left:40px;top:330px;padding:22px;border-radius:30px">${I.home}</div>`);
+ EL.charA=mk(A,`<div class="a" style="left:157px;top:380px">${CH(500)}</div>`);
+ EL.claude=mk(A,`<div class="a card" style="left:520px;top:340px;padding:18px 28px;display:flex;align-items:center;gap:14px;font:700 44px R">${SPARK('#3563E9',52)}Claude</div>`);
+ EL.uline=hand(A,140,1060,540,80,'M10 40 C120 10 260 62 380 30 S520 26 530 40','#3563E9',12);
+ // ---------- B: без программ и кода
+ const B=EL.B=mk(S,`<div class="scene"></div>`);
+ EL.c1=mk(B,`<div class="a card row" style="left:20px;top:330px;width:775px;height:200px">
+   <div class="ico">${I.app}</div><div>Күрделі<br>бағдарламалар</div></div>`);
+ EL.c2=mk(B,`<div class="a card row" style="left:20px;top:570px;width:775px;height:200px">
+   <div class="ico">${I.code}</div><div>Код жазу</div></div>`);
+ EL.s1=hand(B,40,360,740,140,'M20 90 C200 40 420 110 720 30','#FF6B35',14);
+ EL.s2=hand(B,40,600,740,140,'M20 80 C220 30 430 100 720 40','#FF6B35',14);
+ EL.charB=mk(B,`<div class="a" style="left:470px;top:840px">${CH(320)}</div>`);
+ EL.lineB=hand(B,40,860,400,330,'M20 30 C60 200 200 250 380 160','#3563E9',8);
+ EL.sparkB=mk(B,`<div class="a" style="left:70px;top:1080px">${SPARK('#3563E9',70)}</div>`);
+ // ---------- C/D: гайд
+ const C=EL.C=mk(S,`<div class="scene"></div>`);
+ EL.guide=mk(C,`<div class="a bcard" style="left:187px;top:320px;width:440px;height:560px;padding:44px 40px;overflow:hidden">
+   <div style="display:inline-block;background:#fff;color:#3563E9;font:800 34px R;padding:8px 22px;border-radius:999px;letter-spacing:2px">ГАЙД</div>
+   <div style="font:800 54px/1.05 R;margin-top:34px">Claude<br>арқылы</div>
+   <div style="font:800 62px/1 R;color:#FF6B35;margin-top:24px;letter-spacing:-1px;background:#fff;display:inline-block;white-space:nowrap;padding:12px 16px;border-radius:20px">500 000 ₸</div>
+   <div style="position:absolute;left:40px;right:40px;bottom:50px;height:12px;border-radius:6px;background:rgba(255,255,255,.35)"></div>
+   <div style="position:absolute;left:40px;width:220px;bottom:80px;height:12px;border-radius:6px;background:rgba(255,255,255,.35)"></div>
+   <div style="position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;border:14px solid rgba(255,255,255,.14)"></div></div>`);
+ EL.circ=hand(C,150,290,520,620,'M260 20 C430 20 505 160 500 320 C495 500 380 600 250 596 C100 592 18 480 20 300 C22 140 120 30 290 40','#3563E9',9);
+ EL.r1=mk(C,`<div class="a card row" style="left:20px;top:930px;width:560px;height:120px;font-size:38px;padding:0 26px;gap:20px"><div class="chk"></div><div>Қалай жеттім?</div></div>`);
+ EL.r2=mk(C,`<div class="a card row" style="left:20px;top:1075px;width:560px;height:120px;font-size:38px;padding:0 26px;gap:20px"><div class="chk"></div><div>Қандай жұмыстар?</div></div>`);
+ EL.charC=mk(C,`<div class="a" style="left:600px;top:980px">${CH(210)}</div>`);
+ EL.stamp=mk(C,`<div class="a" style="left:97px;top:930px;width:620px;text-align:center;font:800 70px R;color:#FF6B35;border:9px solid #FF6B35;border-radius:26px;padding:16px 0;background:rgba(255,255,255,.92);letter-spacing:1px">САТЫЛМАЙДЫ</div>`);
+ // ---------- E: курс + подарок
+ const E=EL.E=mk(S,`<div class="scene"></div>`);
+ EL.course=mk(E,`<div class="a bcard" style="left:20px;top:320px;width:775px;height:140px;display:flex;align-items:center;gap:24px;padding:0 36px">
+   ${SPARK('#fff',62)}<div style="font:800 54px R;letter-spacing:.5px">Қазақша курс</div></div>`);
+ const mods=[['cut','Монтаж'],['anim','Анимация'],['web','Сайт']];
+ EL.mods=mods.map((m,i)=>mk(E,`<div class="a lcard" style="left:${20+i*262}px;top:495px;width:250px;height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px">
+   <div style="width:124px;height:124px;border-radius:32px;background:#3563E9;display:flex;align-items:center;justify-content:center">${I[m[0]]}</div>
+   <div style="font:700 38px R">${m[1]}</div>
+   <div class="mt" style="position:absolute;right:14px;top:14px;width:54px;height:54px;border-radius:50%;background:#3563E9;display:flex;align-items:center;justify-content:center;border:4px solid #fff">${I.tick}</div></div>`));
+ EL.gift=mk(E,`<div class="a" style="left:330px;top:880px;width:330px;height:300px">
+   <div style="position:absolute;left:0;top:90px;width:330px;height:210px;background:#fff;border-radius:24px;box-shadow:0 18px 40px rgba(23,23,23,.1);border:3px solid rgba(53,99,233,.15)"></div>
+   <div style="position:absolute;left:135px;top:90px;width:60px;height:210px;background:#3563E9"></div>
+   <div class="lid" style="position:absolute;left:-15px;top:50px;width:360px;height:66px;background:#3563E9;border-radius:18px"></div>
+   <div class="bow" style="position:absolute;left:115px;top:0;width:100px;height:60px">
+     <div style="position:absolute;left:0;top:10px;width:50px;height:44px;border:12px solid #FF6B35;border-radius:50% 10% 50% 50%;transform:rotate(-20deg)"></div>
+     <div style="position:absolute;right:0;top:10px;width:50px;height:44px;border:12px solid #FF6B35;border-radius:10% 50% 50% 50%;transform:rotate(20deg)"></div></div></div>`);
+ EL.mini=mk(E,`<div class="a bcard" style="left:395px;top:720px;width:200px;height:260px;border-radius:22px;padding:24px 20px;border:5px solid #fff">
+   <div style="display:inline-block;background:#fff;color:#3563E9;font:800 24px R;padding:5px 14px;border-radius:999px;letter-spacing:1px">ГАЙД</div>
+   <div style="font:800 27px/1 R;color:#FF6B35;background:#fff;border-radius:10px;padding:7px 8px;margin-top:22px;display:inline-block;white-space:nowrap">500 000 ₸</div></div>`);
+ EL.charE=mk(E,`<div class="a" style="left:10px;top:930px">${CH(280)}</div>`);
+ EL.gtxt=mk(E,`<div class="a hand" style="left:24px;top:820px;font-size:68px">сыйлыққа!</div>`);
+ // ---------- F: цена
+ const F=EL.F=mk(S,`<div class="scene"></div>`);
+ EL.price=mk(F,`<div class="a bcard" style="left:57px;top:470px;width:700px;height:400px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">
+   <div style="font:600 44px R;opacity:.92">Курстың бағасы</div>
+   <div style="font:800 178px/1 R;letter-spacing:-5px">3 990 ₸</div>
+   <div style="position:absolute;left:-40px;bottom:-40px;width:160px;height:160px;border-radius:50%;border:16px solid rgba(255,255,255,.14)"></div></div>`);
+ EL.neb=mk(F,`<div class="a hand" style="left:70px;top:340px;font-size:92px">небәрі</div>`);
+ EL.nebA=hand(F,300,330,220,150,'M10 40 C90 0 170 30 190 120 M150 95 L192 124 L210 76','#3563E9',9);
+ EL.ulF=hand(F,170,880,480,60,'M10 30 C140 6 300 50 470 20','#FF6B35',11);
+ EL.charF=mk(F,`<div class="a" style="left:247px;top:950px">${CH(320)}</div>`);
+ // ---------- G: CTA
+ const G=EL.G=mk(S,`<div class="scene"></div>`);
+ EL.charG=mk(G,`<div class="a" style="left:157px;top:330px">${CH(500)}</div>`);
+ EL.btn=mk(G,`<div class="a" style="left:77px;top:880px;width:660px;height:160px;border-radius:999px;background:#3563E9;color:#fff;display:flex;align-items:center;justify-content:center;gap:22px;font:800 60px R;box-shadow:0 26px 60px rgba(53,99,233,.4);overflow:hidden">
+   Сілтемеге өт ${I.arrow}<div class="shine" style="position:absolute;top:-20px;width:120px;height:200px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg)"></div></div>`);
+ EL.chev=[0,1,2].map(i=>mk(G,`<div class="a" style="left:367px;top:${1070+i*58}px"><svg width="80" height="50" viewBox="0 0 80 50" fill="none" stroke="#3563E9" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10L40 40L70 10"/></svg></div>`));
+ EL.dashG=hand(G,560,520,240,380,'M60 20 C200 80 220 220 120 280 C80 300 70 330 90 360','#3563E9',7);
+ EL.dashG._p.setAttribute('stroke-dasharray','2 18');
+ EL.sp=[[60,360,60],[700,320,44],[40,780,40],[720,770,56]].map(([x,y,s])=>mk(G,`<div class="a" style="left:${x}px;top:${y}px">${SPARK('#3563E9',s)}</div>`));
+ // ---------- субтитры
+ EL.caps=D.caps.map(c=>{const e=mk($('#cap'),`<div style="display:contents"></div>`);return c});
+ // декоративные синие линии на фоне сцен
+ const deco=$('#deco');
+ deco.innerHTML=`<path id="dl1" d="M-10 1180 C150 1120 260 1240 420 1190 S700 1120 830 1170" fill="none" stroke="#3563E9" stroke-opacity=".18" stroke-width="6" stroke-linecap="round"/>
+ <path id="dl2" d="M830 330 C700 300 690 420 760 450" fill="none" stroke="#3563E9" stroke-opacity=".25" stroke-width="6" stroke-linecap="round"/>`;
+};
+
+function scene(e,t,a,b){ // контейнер сцены: вход/выход (сдвиг внутри safe-зоны)
+ const vin=P(t,a,.35), vout=P(t,b-.3,.3);
+ const on=t>=a-0.01&&t<b+0.01; e.style.display=on?'block':'none';
+ e.style.opacity=on?cl(vin*1.5)*(1-vout):0; e.style.transform=`translateY(${(1-oc(vin))*30-oc(vout)*40}px)`;
+ return on;
+}
+function talk(t){return Math.sin(t*8.5)*5*(D.speaking(t)?1:.25)}
+function capDraw(t){ const box=$('#cap');
+ let cur=null; for(const c of D.caps){ if(t>=c.t&&t<c.end) cur=c; }
+ if(box._cur!==cur){ box._cur=cur; box.innerHTML=cur?cur.w.map(w=>`<span class="${w.c||''}">${w.x}</span>`).join(''):''; }
+ if(!cur) return; [...box.children].forEach((s,i)=>{const k=P(t,cur.w[i].t,.22);s.style.opacity=cl(k*2);s.style.transform=`translateY(${(1-oc(k))*24}px) scale(${lerp(.85,1,ob(k))})`});
+}
+window.draw=function(t){
+ capDraw(t);
+ // hook 500 000 ₸
+ const h=$('#hook'),hp=$('#hookpill');
+ const appear=P(t,1.62,.45), cnt=iob(P(t,1.7,1.0)), dock=iob(P(t,3.05,.55));
+ const v=Math.round(cnt*500)*1000; h.textContent=(v===0?'0':v.toLocaleString('ru-RU').replace(/ /g,' '))+' ₸';
+ if(cnt>=1) h.textContent='500 000 ₸';
+ const y=lerp(905,22,dock), sc=lerp(1,.46,dock)*lerp(.5,1,ob(appear));
+ h.style.top='0px'; h.style.transformOrigin='50% 0';
+ setT(h,0,y,sc,0,cl(appear*2));
+ const pk=t>3.3?1+0.035*Math.max(0,Math.sin((t-3.3)*3.2)):1;
+ hp.style.transformOrigin='50% 50%'; setT(hp,0,0,lerp(.7,1,ob(P(t,3.35,.4)))*pk,0,cl(P(t,3.35,.3)*2));
+ if(t>3.3) h.style.transform+=` scale(${pk})`;
+ // A
+ if(scene(EL.A,t,0,3.55)){
+  drawP(EL.house,oc(P(t,.05,1.1)));
+  pop(EL.homeIco,t,.25,{dy:30});
+  const ca=P(t,0,.5); setT(EL.charA,0,(1-oc(ca))*60+talk(t),lerp(.8,1,ob(ca))*(1-.08*dock),talk(t)*.3,cl(ca*2));
+  pop(EL.claude,t,.96,{dx:60,dy:0,r:8});
+  drawP(EL.uline,oc(P(t,2.55,.5))*(1-dock));
+ }
+ // B
+ if(scene(EL.B,t,3.55,9.62)){
+  pop(EL.c1,t,5.55,{dx:-80,dy:0}); pop(EL.c2,t,7.65,{dx:-80,dy:0});
+  drawP(EL.s1,oc(P(t,6.9,.45))); drawP(EL.s2,oc(P(t,9.0,.4)));
+  EL.c1.style.opacity*=lerp(1,.55,P(t,7.0,.4)); EL.c2.style.opacity*=lerp(1,.55,P(t,9.1,.3));
+  const cb=P(t,3.7,.5); setT(EL.charB,(1-oc(cb))*120,talk(t),lerp(.85,1,ob(cb)),-talk(t)*.4,cl(cb*2));
+  drawP(EL.lineB,oc(P(t,4.1,1.0))); pop(EL.sparkB,t,4.8,{dy:0,r:90});
+  EL.sparkB.style.transform+=` rotate(${(t-4.8)*30}deg)`;
+ }
+ // C + D
+ if(scene(EL.C,t,9.62,17.05)){
+  const g=P(t,9.75,.6); const pulse=t>13.64&&t<14.6?1+.05*Math.sin((t-13.64)*Math.PI/0.96*2):1;
+  setT(EL.guide,0,(1-oc(g))*260,lerp(.7,1,ob(g))*pulse,lerp(-12,0,oc(g))+Math.sin(t*1.6)*1.2,cl(g*2));
+  drawP(EL.circ,oc(P(t,13.6,.7))*(1-P(t,15.2,.2)));
+  const rx=P(t,15.1,.3);
+  [[EL.r1,10.9,11.6],[EL.r2,12.05,13.1]].forEach(([e,a,c])=>{pop(e,t,a,{dx:-70,dy:0});e.style.opacity*=1-rx;
+    const k=e.querySelector('.chk');const on=t>=c;k.style.background=on?'#3563E9':'#fff';k.innerHTML=on?I.tick:'';
+    k.style.transform=`scale(${on?lerp(1.3,1,oc(P(t,c,.25))):1})`});
+  const cc=P(t,10.2,.5); setT(EL.charC,(1-oc(cc))*150,talk(t)+lerp(0,-40,oc(P(t,15.1,.4))),1,talk(t)*.4,cl(cc*2));
+  const st=P(t,16.4,.28); setT(EL.stamp,0,0,lerp(1.8,1,oc(st)),lerp(-2,-8,oc(st)),cl(st*3));
+  if(t>16.4){ const sh=Math.max(0,1-(t-16.68)/.25); EL.guide.style.transform+=` translateX(${Math.sin(t*90)*8*sh*(t>16.68?1:0)}px)`; }
+ }
+ // E
+ if(scene(EL.E,t,17.05,25.5)){
+  pop(EL.course,t,17.15,{dy:-40});
+  [19.0,19.72,21.3].forEach((a,i)=>{const e=EL.mods[i];pop(e,t,a,{dy:70});const m=e.querySelector('.mt');const k=P(t,22.15+i*.28,.3);m.style.opacity=cl(k*2);m.style.transform=`scale(${ob(k)})`});
+  const gf=P(t,23.4,.5); setT(EL.gift,0,(1-oc(gf))*120,lerp(.6,1,ob(gf)),0,cl(gf*2));
+  const lid=EL.gift.querySelector('.lid'),bow=EL.gift.querySelector('.bow'); const lo=oc(P(t,24.45,.35));
+  lid.style.transform=`translate(${lo*120}px,${-lo*40}px) rotate(${lo*28}deg)`;lid.style.opacity=1-lo*.85;bow.style.opacity=1-lo; bow.style.transform=lid.style.transform;
+  const mi=P(t,24.6,.55); setT(EL.mini,0,(1-oc(mi))*230,lerp(.5,1,ob(mi)),lerp(10,-6,oc(mi)),cl(mi*3)); EL.mini.style.zIndex=2; EL.gift.style.zIndex=1;
+  const ce=P(t,17.3,.5); setT(EL.charE,-(1-oc(ce))*120,talk(t),1,talk(t)*.4,cl(ce*2));
+  const gt=P(t,24.75,.4); setT(EL.gtxt,0,0,lerp(.5,1,ob(gt)),-6,cl(gt*2));
+ }
+ // F
+ if(scene(EL.F,t,25.5,28.95)){
+  const pr=P(t,27.1,.5); setT(EL.price,0,(1-oc(P(t,25.6,.5)))*80,lerp(.75,1,ob(P(t,25.6,.5)))*(t>27.1?lerp(1.12,1,oc(pr)):1),0,cl(P(t,25.6,.3)*3));
+  const ph=EL.price.children[1]; ph.style.transform=`scale(${t<27.1?.0001:ob(pr)})`;
+  pop(EL.neb,t,26.55,{dy:0,dx:-40,r:-10}); EL.neb.style.transform+=' rotate(-6deg)';
+  drawP(EL.nebA,oc(P(t,26.8,.45))); drawP(EL.ulF,oc(P(t,27.6,.5)));
+  const cf=P(t,25.6,.5); setT(EL.charF,0,(1-oc(cf))*150+talk(t),1,talk(t)*.4,cl(cf*2));
+ }
+ // G
+ if(scene(EL.G,t,28.95,40)){
+  const cg=P(t,29.0,.5); setT(EL.charG,0,(1-oc(cg))*80+talk(t),lerp(.8,1,ob(cg)),talk(t)*.3,cl(cg*2));
+  const b=P(t,31.75,.5); const pu=t>32.25?1+.045*Math.sin((t-32.25)*7):1;
+  setT(EL.btn,0,(1-oc(b))*90,lerp(.6,1,ob(b))*pu,0,cl(b*2));
+  const sh=EL.btn.querySelector('.shine'); sh.style.left=(-160+((t-32.3)%1.4)/1.4*900)+'px';
+  EL.chev.forEach((e,i)=>{const k=P(t,32.3+i*.1,.3);const w=(Math.sin((t-32.3)*6-i*1.1)+1)/2;setT(e,0,w*14,1,0,cl(k*2)*lerp(.35,1,w))});
+  drawP(EL.dashG,oc(P(t,30.0,1.2)));
+  EL.sp.forEach((e,i)=>{const k=P(t,29.3+i*.25,.4);setT(e,0,Math.sin(t*2+i)*8,ob(k)*(1+.1*Math.sin(t*4+i)),(t*40+i*30)%360,cl(k*2))});
+ }
+ // декор
+ const d1=$('#dl1'); d1.setAttribute('transform',`translate(${Math.sin(t*.7)*20} ${Math.cos(t*.5)*10})`);
+};
+</script></body></html>
