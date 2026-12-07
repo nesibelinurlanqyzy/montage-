@@ -438,9 +438,9 @@ SCN[11] = { screen: 9, set(t, lt) {
   camAt(Math.sin(lt * 0.5) * 0.3, 0, lerp(6.4, 5.6, eio3(pr(lt, 0, 3.7))), 0, 0, 0);
   const imp = pr(t, 35.3, 35.9), cy = (960 - 870) / 1920 * 3.6;
   const q = eoBack(pr(lt, 0, 0.7), 1.2);
-  ringA.position.set(0, cy, -1.2); ringA.rotation.set(1.25 + Math.sin(lt) * 0.08, 0, lt * 0.5); ringA.scale.setScalar(Math.max(0.01, q) * 0.78 * (1 + 0.08 * Math.sin(imp * Math.PI)));
-  ringB.position.set(0, cy, -1.4); ringB.rotation.set(1.32, 0.1, -lt * 0.3); ringB.scale.setScalar(Math.max(0.01, q) * 0.78);
-  ringC.position.set(0, cy - 0.55, -1.0); ringC.rotation.set(1.45, 0, lt); ringC.scale.setScalar(Math.max(0.01, q));
+  ringA.position.set(0, cy - 0.62, -0.6); ringA.rotation.set(1.42 + Math.sin(lt) * 0.04, 0, lt * 0.5); ringA.scale.setScalar(Math.max(0.01, q) * 0.78 * (1 + 0.08 * Math.sin(imp * Math.PI)));
+  ringB.position.set(0, cy - 0.66, -0.8); ringB.rotation.set(1.45, 0.05, -lt * 0.3); ringB.scale.setScalar(Math.max(0.01, q) * 0.78);
+  ringC.position.set(0, cy - 0.6, -0.4); ringC.rotation.set(1.45, 0, lt); ringC.scale.setScalar(Math.max(0.01, q));
   bloom.strength = 0.55 + 0.9 * (1 - imp) * (t > 35.3 ? 1 : 0);
 }, ov(c, t) {
   kword(c, 'КУРСТЫҢ БАҒАСЫ', CX, 560, t, 33.62, { size: 64, ls: 6 });
@@ -458,7 +458,7 @@ SCN[12] = { screen: 9, set(t, lt) {
   phoneRoot.visible = false; gGift.visible = true;
   const p = eio3(pr(lt, 0, 5.1));
   camAt(lerp(0.9, -0.2, p), lerp(1.0, 0.35, p), lerp(6.2, 5.5, p), 0, 0.0, 0);
-  const qb = eoBack(pr(lt, 0, 0.5), 1.3); box.position.set(0, -1.05, 0); box.scale.setScalar(Math.max(0.01, qb) * 0.85); box.rotation.y = lerp(0.6, 0.25, p);
+  const qb = eoBack(pr(lt, 0, 0.5), 1.3); box.position.set(0, -0.95, -0.9); box.scale.setScalar(Math.max(0.01, qb) * 0.62); box.rotation.y = lerp(0.6, 0.25, p);
   const o = eo3(pr(t, 37.9, 38.4)); lidPivot.rotation.x = -o * 2.1; lid.position.y = 0.08 + o * 0.25;
   const r = eo5(pr(t, 38.15, 39.3));
   book.position.set(0, lerp(-0.9, 0.0, r) + float(t, 3, 0.03) * r, lerp(0, 0.55, r)); book.rotation.set(lerp(-0.4, 0.05, r), lerp(-Math.PI * 1.6, -0.18, r) + Math.sin(t * 0.8) * 0.06 * r, lerp(0.2, 0.02, r)); book.scale.setScalar(Math.max(0.01, r) * 0.85);
