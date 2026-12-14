@@ -44,29 +44,47 @@ export const Subtitles: React.FC<{words: Word[]; y?: number; hide?: (t: number) 
     return t >= gr[0].s - 0.05 && t < end;
   });
   if (!g) return null;
-  // әрқашан бір жол: ені safe zone-нан асса, шрифт кішірейеді
+  // бір жол сыйса — бір жол; шрифт 70 px-тен кішірейетін болса — екі қысқа жолға бөлеміз
   const safeW = SAFE.right - SAFE.left - 20;
-  const fs = Math.min(84, safeW / (fitW(g.map((w) => w.w).join(' ')) + 0.02));
+  const MIN = 70;
+  const lineFs = (ws: Word[]) => Math.min(84, safeW / (fitW(ws.map((w) => w.w.replace(/[,.]$/, '')).join(' ')) + 0.02));
+  let lines: Word[][] = [g];
+  if (lineFs(g) < MIN && g.length > 1) {
+    let best = 1, bestD = 1e9;
+    for (let k = 1; k < g.length; k++) {
+      const d = Math.abs(fitW(g.slice(0, k).map((w) => w.w).join(' ')) - fitW(g.slice(k).map((w) => w.w).join(' ')));
+      if (d < bestD) { bestD = d; best = k; }
+    }
+    lines = [g.slice(0, best), g.slice(best)];
+  }
+  const fs = Math.max(56, Math.min(...lines.map(lineFs)));
+  const lh = fs * 1.12;
+  // екі жол болса — жоғары көтереміз, төменгі шекара safe zone-нан шықпайды
+  const top = y + (84 - fs) / 2 - (lines.length - 1) * lh;
   return (
-    <div style={{position: 'absolute', left: SAFE.left, width: SAFE.right - SAFE.left, top: y + (84 - fs) / 2, display: 'flex', justifyContent: 'center', flexWrap: 'nowrap', whiteSpace: 'nowrap', gap: `0 ${fs * 0.34}px`}}>
-      {g.map((w, i) => {
-        const a = clamp01((t - w.s + 0.05) / 0.16);
-        const active = t >= w.s - 0.03 && t < w.e + 0.08;
-        const sc = (0.55 + 0.45 * ease.back(a)) * (active ? 1.04 : 1);
-        return (
-          <span
-            key={i}
-            style={{
-              fontFamily: FONT, fontWeight: 900, fontSize: fs, lineHeight: 1.12, letterSpacing: -0.5,
-              color: w.key ? C.yellow : C.white, opacity: a,
-              transform: `scale(${sc}) translateY(${(1 - a) * 18}px)`, display: 'inline-block',
-              textShadow: `${stroke(6)}, 0 10px 24px rgba(0,0,0,0.45)`,
-            }}
-          >
-            {w.w.replace(/[,.]$/, '')}
-          </span>
-        );
-      })}
+    <div style={{position: 'absolute', left: SAFE.left, width: SAFE.right - SAFE.left, top}}>
+      {lines.map((ln, li) => (
+        <div key={li} style={{display: 'flex', justifyContent: 'center', whiteSpace: 'nowrap', gap: `0 ${fs * 0.34}px`, height: lh}}>
+          {ln.map((w, i) => {
+            const a = clamp01((t - w.s + 0.05) / 0.16);
+            const active = t >= w.s - 0.03 && t < w.e + 0.08;
+            const sc = (0.55 + 0.45 * ease.back(a)) * (active ? 1.04 : 1);
+            return (
+              <span
+                key={i}
+                style={{
+                  fontFamily: FONT, fontWeight: 900, fontSize: fs, lineHeight: 1.12, letterSpacing: -0.5,
+                  color: w.key ? C.yellow : C.white, opacity: a,
+                  transform: `scale(${sc}) translateY(${(1 - a) * 18}px)`, display: 'inline-block',
+                  textShadow: `${stroke(6)}, 0 10px 24px rgba(0,0,0,0.45)`,
+                }}
+              >
+                {w.w.replace(/[,.]$/, '')}
+              </span>
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 };

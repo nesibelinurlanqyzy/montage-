@@ -120,7 +120,7 @@ const Town: React.FC<{t: number}> = ({t}) => {
         </React.Fragment>
       ))}
       <Clouds t={t} y={16} z={-40} spread={70} color="#ffd8c0" count={8} speed={0.8} />
-      <Clouds t={t} y={19.5} z={14} spread={30} color="#ffe6d6" count={5} speed={1.5} seed={21} />
+      <Clouds t={t} y={27} z={10} spread={34} color="#ffe6d6" count={5} speed={1.5} seed={21} />
       <Particles t={t} count={160} box={[16, 10, 50]} center={[0, 4, -12]} color="#ffe2b0" size={0.09} />
     </group>
   );
@@ -242,7 +242,7 @@ export const S1: React.FC<{t: number}> = ({t}) => {
         {inLab && t > 7.2 && (
           <>
             <Label3D text="АДАМ" position={[3.4, 2.5, -3.5]} width={1.8} bg="#ffffff" color="#1a1a1a" opacity={prog(t, 7.2, 7.6)} />
-            <Label3D text="КОМПЬЮТЕР" position={[0, 3.4, -5.2]} width={3.2} bg={C.red} opacity={prog(t, 7.5, 7.9)} />
+            <Label3D text="КОМПЬЮТЕР" position={[0, 2.55, -4.9]} width={3.2} bg={C.red} opacity={prog(t, 7.5, 7.9)} />
           </>
         )}
       </Stage>
