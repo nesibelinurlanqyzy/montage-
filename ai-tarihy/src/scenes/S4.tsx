@@ -196,7 +196,7 @@ export const S4: React.FC<{t: number}> = ({t}) => {
         {flashes.map(({c, on}, i) => on ? <Glow key={i} position={[c.x + 0.15, 1.45, c.z - 0.2]} size={2.4} color="#ffffff" opacity={1} /> : null)}
         <Particles t={t} count={120} box={[10, 5, 6]} center={[0, 2.5, -1.8]} color="#bcd0ff" size={0.05} rise={0.1} />
       </Stage>
-      <AbsoluteFill style={{background: '#ffffff', opacity: impact * 0.7}} />
+      <AbsoluteFill style={{background: '#ffffff', opacity: impact * 0.28}} />
       <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 45%, transparent 45%, rgba(120,0,0,0.55) 100%)', opacity: tense * (1 - impact)}} />
     </AbsoluteFill>
   );

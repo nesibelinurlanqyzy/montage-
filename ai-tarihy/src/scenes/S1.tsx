@@ -246,7 +246,7 @@ export const S1: React.FC<{t: number}> = ({t}) => {
           </>
         )}
       </Stage>
-      <AbsoluteFill style={{background: '#fff3d8', opacity: flash * 0.95}} />
+      <AbsoluteFill style={{background: '#fff3d8', opacity: flash * 0.6}} />
     </AbsoluteFill>
   );
 };

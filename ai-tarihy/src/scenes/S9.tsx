@@ -62,6 +62,7 @@ export const S9: React.FC<{t: number}> = ({t}) => {
     [
       {t: 57.96, v: [0.7, 1.8, 2.3, 0, 1.45, -0.35]},
       {t: 60.2, v: [0.15, 1.55, 1.35, 0, 1.45, -0.35]},
+      {t: 62.6, v: [-1.6, 2.2, 5.6, 0, 2.0, -0.6]},
       {t: 65.6, v: [0, 2.6, 8.8, 0, 2.3, -0.5]},
       {t: 66.5, v: [0, 2.5, 7.6, 0, 2.2, -0.3]},
       {t: 68.3, v: [-0.5, 1.8, 3.0, -0.6, 1.3, 0.3]},
@@ -176,11 +177,22 @@ const CTA: React.FC<{t: number}> = ({t}) => {
       })}
       <div style={{position: 'absolute', top: 600, left: 70, width: 820, textAlign: 'center', fontFamily: FONT}}>
         <div style={{fontWeight: 900, fontSize: 96, color: '#fff', transform: `scale(${l1})`, textShadow: `${stroke(7)}, 0 14px 30px rgba(0,0,0,0.5)`}}>КОММЕНТКЕ</div>
+        <div style={{position: 'relative', height: 0}}>
+          <div style={{position: 'absolute', left: '50%', top: -100, width: 900, height: 900, marginLeft: -450, marginTop: -450, borderRadius: '50%',
+            background: 'repeating-conic-gradient(from 0deg, rgba(255,214,10,0.22) 0deg 9deg, rgba(255,214,10,0) 9deg 22deg)',
+            WebkitMaskImage: 'radial-gradient(circle, #000 18%, transparent 68%)', maskImage: 'radial-gradient(circle, #000 18%, transparent 68%)',
+            transform: `rotate(${(t - 69.2) * 14}deg) scale(${0.3 + 0.7 * l2})`, opacity: l2 * 0.9}} />
+        </div>
         <div style={{marginTop: 14, transform: `translateY(${(1 - l2) * 60}px) scale(${(0.4 + 0.6 * l2) * pulse})`, opacity: clamp01(l2 * 2)}}>
           <span style={{position: 'relative', display: 'inline-block', padding: '6px 34px 14px', borderRadius: 34, background: '#141010', boxShadow: '0 18px 40px rgba(0,0,0,0.45)'}}>
             <span style={{position: 'absolute', inset: 6, borderRadius: 28, background: 'linear-gradient(180deg, #2a2440 0%, #1a1626 100%)'}} />
-            <span style={{position: 'relative', fontWeight: 900, fontSize: 118, letterSpacing: -1, color: '#FFD60A', textShadow: `${stroke(5, '#3a2a00')}, ${ext}`, display: 'inline-block'}}>
-              АНИМАЦИЯ
+            <span style={{position: 'relative', fontWeight: 900, fontSize: 118, letterSpacing: -1, color: '#FFD60A', textShadow: `${stroke(5, '#3a2a00')}, ${ext}`, display: 'inline-block', whiteSpace: 'nowrap'}}>
+              {[...'АНИМАЦИЯ'].map((ch, i) => {
+                // әріптер кезекпен секіріп шығады, сосын толқын бір рет өтеді
+                const la = ease.back(clamp01((t - 69.26 - i * 0.045) / 0.3));
+                const wave = Math.max(0, Math.sin(clamp01((t - 70.0 - i * 0.06) / 0.35) * Math.PI)) * 14;
+                return <span key={i} style={{display: 'inline-block', transform: `translateY(${(1 - la) * 50 - wave}px) scale(${0.3 + 0.7 * la})`, opacity: clamp01(la * 3)}}>{ch}</span>;
+              })}
             </span>
             <span style={{position: 'absolute', inset: 6, borderRadius: 28, overflow: 'hidden', pointerEvents: 'none'}}>
               <span style={{position: 'absolute', top: -20, bottom: -20, width: 90, left: `${-20 + shine * 120}%`, background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent)', transform: 'skewX(-18deg)', opacity: shine < 1 ? 1 : 0}} />

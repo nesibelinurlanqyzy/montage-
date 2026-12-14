@@ -209,7 +209,7 @@ export const S6: React.FC<{t: number}> = ({t}) => {
         )}
       </Stage>
       {/* қаладан ғарышқа өту: жарық */}
-      <AbsoluteFill style={{background: '#cfe4ff', opacity: clamp01(1 - Math.abs(t - 44.6) / 0.18) * 0.9}} />
+      <AbsoluteFill style={{background: '#cfe4ff', opacity: clamp01(1 - Math.abs(t - 44.6) / 0.18) * 0.4}} />
       {/* телефон экранының үлкейтілген нұсқасы — оқуға ыңғайлы (safe zone) */}
       <ChatCard t={t} />
     </AbsoluteFill>

@@ -160,7 +160,7 @@ export const S5: React.FC<{t: number}> = ({t}) => {
         <Particles t={t} count={200} box={[20, 14, 14]} center={[0, 0, -2]} color="#6fb6ff" size={0.06} rise={0.3} />
       </Stage>
       {/* экранға кіру: жарық тесік */}
-      <AbsoluteFill style={{background: '#bfe0ff', opacity: 1 - prog(t, 36.23, 36.6)}} />
+      <AbsoluteFill style={{background: '#bfe0ff', opacity: 0.45 * (1 - prog(t, 36.23, 36.6))}} />
     </AbsoluteFill>
   );
 };
