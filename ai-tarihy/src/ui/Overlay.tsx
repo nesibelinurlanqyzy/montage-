@@ -14,6 +14,12 @@ const stroke = (px: number, color = '#141010') =>
     return `${(Math.cos(a) * px).toFixed(1)}px ${(Math.sin(a) * px).toFixed(1)}px 0 ${color}`;
   }).join(',');
 
+// Montserrat 900 бас әріптің шамамен ені (em бірлігінде) — мәтін экранға сыяды ма, тексеру үшін
+const NARROW = /[ІіIilj1.,:!'·½ ]/;
+const WIDE = /[ШЩЖМЮWMФЫ]/i;
+export const fitW = (text: string) =>
+  [...text].reduce((a, ch) => a + (NARROW.test(ch) ? 0.34 : WIDE.test(ch) ? 0.95 : /[0-9]/.test(ch) ? 0.66 : ch === ch.toUpperCase() ? 0.74 : 0.62), 0);
+
 // Субтитр: 1–3 сөзден топ, ақ мәтін, кілт сөздер сары, pop + scale
 export const Subtitles: React.FC<{words: Word[]; y?: number; hide?: (t: number) => boolean}> = ({words, y = 1280, hide}) => {
   const frame = useCurrentFrame();
@@ -38,8 +44,11 @@ export const Subtitles: React.FC<{words: Word[]; y?: number; hide?: (t: number) 
     return t >= gr[0].s - 0.05 && t < end;
   });
   if (!g) return null;
+  // әрқашан бір жол: ені safe zone-нан асса, шрифт кішірейеді
+  const safeW = SAFE.right - SAFE.left - 20;
+  const fs = Math.min(84, safeW / (fitW(g.map((w) => w.w).join(' ')) + 0.02));
   return (
-    <div style={{position: 'absolute', left: SAFE.left, width: SAFE.right - SAFE.left, top: y, display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '0 30px'}}>
+    <div style={{position: 'absolute', left: SAFE.left, width: SAFE.right - SAFE.left, top: y + (84 - fs) / 2, display: 'flex', justifyContent: 'center', flexWrap: 'nowrap', whiteSpace: 'nowrap', gap: `0 ${fs * 0.34}px`}}>
       {g.map((w, i) => {
         const a = clamp01((t - w.s + 0.05) / 0.16);
         const active = t >= w.s - 0.03 && t < w.e + 0.08;
@@ -48,7 +57,7 @@ export const Subtitles: React.FC<{words: Word[]; y?: number; hide?: (t: number) 
           <span
             key={i}
             style={{
-              fontFamily: FONT, fontWeight: 900, fontSize: 84, lineHeight: 1.12, letterSpacing: -0.5,
+              fontFamily: FONT, fontWeight: 900, fontSize: fs, lineHeight: 1.12, letterSpacing: -0.5,
               color: w.key ? C.yellow : C.white, opacity: a,
               transform: `scale(${sc}) translateY(${(1 - a) * 18}px)`, display: 'inline-block',
               textShadow: `${stroke(6)}, 0 10px 24px rgba(0,0,0,0.45)`,
@@ -74,11 +83,12 @@ export const BigTitle: React.FC<{text: string; from: number; to: number; y?: num
   const out = clamp01((t - to) / 0.35);
   const sa = ease.back(clamp01((t - from - 0.25) / 0.4));
   const ext = Array.from({length: 10}, (_, i) => `0 ${i + 1}px 0 #8a5a00`).join(',');
+  const fs = Math.min(size, (SAFE.right - SAFE.left - 30) / fitW(text));
   return (
     <div style={{position: 'absolute', left: SAFE.left, width: SAFE.right - SAFE.left, top: y, textAlign: 'center', opacity: 1 - out, transform: `translateY(${-out * 40}px)`}}>
       <div
         style={{
-          fontFamily: FONT, fontWeight: 900, fontSize: size, lineHeight: 1, color, letterSpacing: -2,
+          fontFamily: FONT, fontWeight: 900, fontSize: fs, lineHeight: 1, color, letterSpacing: -2, whiteSpace: 'nowrap',
           transform: `scale(${0.3 + 0.7 * a}) rotate(${(1 - a) * -6}deg)`, display: 'inline-block',
           textShadow: `${stroke(9)}, ${ext}, 0 22px 40px rgba(0,0,0,0.5)`,
         }}

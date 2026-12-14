@@ -55,7 +55,7 @@ export const Main: React.FC<{guides?: boolean; noSubs?: boolean}> = ({guides, no
         <s.C key={s.id} t={t} />
       ))}
       {!clean && <Titles t={t} />}
-      {!noSubs && !clean && <Subtitles words={words as Word[]} y={1340} hide={(x) => x > 68.25} />}
+      {!noSubs && !clean && <Subtitles words={words as Word[]} y={1390} hide={(x) => x > 68.25} />}
       <Transitions t={t} />
       {(guides || ip.guides) && <SafeGuides />}
       <Audio src={staticFile('voice.mp3')} />

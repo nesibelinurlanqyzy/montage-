@@ -5,6 +5,7 @@ import React, {useMemo} from 'react';
 import {AbsoluteFill} from 'remotion';
 import * as THREE from 'three';
 import {Stage} from '../three/Stage';
+import {StudioRoom} from '../three/Studio';
 import {Rig, Lights} from '../three/Rig';
 import {Glow, Particles, Building, getGlow} from '../three/World';
 import {Character} from '../three/Character';
@@ -103,10 +104,10 @@ const Panel: React.FC<{t: number; at: number; pos: [number, number, number]; rot
 export const S8: React.FC<{t: number}> = ({t}) => {
   const v = path(
     [
-      {t: 52.3, v: [0, 2.0, 2.6, 0, 1.4, 0]},
-      {t: 53.6, v: [-1.8, 2.4, 4.6, 0, 1.6, 0]},
-      {t: 55.6, v: [1.9, 2.6, 4.8, 0, 1.7, 0]},
-      {t: 57.96, v: [0, 3.0, 5.8, 0, 1.8, 0]},
+      {t: 52.3, v: [0, 1.7, 2.6, 0, 1.5, 0]},
+      {t: 53.6, v: [-1.8, 1.5, 4.6, 0, 1.7, 0]},
+      {t: 55.6, v: [1.9, 1.6, 4.8, 0, 1.75, 0]},
+      {t: 57.96, v: [0, 1.8, 5.8, 0, 1.85, 0]},
     ],
     t,
   );
@@ -114,19 +115,19 @@ export const S8: React.FC<{t: number}> = ({t}) => {
   const bars = useMemo(() => Array.from({length: 22}, (_, i) => i), []);
   return (
     <AbsoluteFill>
-      <Stage fog={['#1a1024', 10, 28]} bg="#160e20">
+      <Stage fog={['#d8c0d0', 14, 34]} bg="#d8c0d0" exposure={1.15}>
         <Rig pos={v.slice(0, 3)} look={v.slice(3)} fov={50} />
-        <color attach="background" args={['#160e20']} />
-        <Lights sun="#ffe0cc" sunPos={[3, 7, 5]} sunI={1.1} ambI={0.45} amb="#a080c0" hemiTop="#ffc8a8" hemiBottom="#201030" shadowSize={8} />
+        <color attach="background" args={['#d8c0d0']} />
+        <Lights sun="#ffe0cc" sunPos={[3, 7, 5]} sunI={1.6} ambI={0.95} amb="#e0c8e0" hemiTop="#fff0e0" hemiBottom="#6a5060" shadowSize={8} />
         <pointLight position={[0, 1.4, 0.4]} intensity={6} color="#ffb48a" distance={5} />
-        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><circleGeometry args={[12, 64]} /><meshStandardMaterial color="#2a1e36" roughness={0.6} /></mesh>
+        <StudioRoom t={t} />
         <Desk position={[0, 0, -0.1]} w={2.0} d={0.9} color="#e8e0d4" />
         <group position={[0, 1.42, -0.35]}>
           <ClaudeScreen t={t} start={52.4} prompt="1950 жылдардағы қаланы анимацияла" w={1.3} h={0.82} />
         </group>
         <mesh position={[0, 0.98, -0.45]}><boxGeometry args={[0.06, 0.4, 0.06]} /><meshStandardMaterial color="#1c1c22" /></mesh>
         <Chair position={[-0.85, 0, -0.08]} rotY={0.35} color="#d97757" />
-        <Character t={t} seed={81} position={[-0.85, 0.04, 0.35]} coat="hoodie" body="#3f7f6e" hat="hairF" action={t < 56 ? 'type' : 'cheer'} sitting emotion={t > 53.7 ? 'happy' : 'focus'} look={1} facing={0.8} />
+        <Character t={t} seed={81} position={[-0.85, 0.04, 0.35]} coat="hoodie" body="#3f7f6e" hat="bun" hair="#2a1a10" skin={C.skin2} earrings glasses="round" action={t < 56 ? 'type' : 'cheer'} sitting emotion={t > 53.7 ? 'happy' : 'focus'} look={1} facing={0.8} />
         {/* сурет */}
         <Panel t={t} at={53.6} pos={[-1.5, 2.3, -0.6]} rot={0.4} w={1.2} h={0.85} draw={(g, W, H) => {
           const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#ffb36b'); gr.addColorStop(1, '#ff6f91'); g.fillStyle = gr; g.fillRect(0, 0, W, H);

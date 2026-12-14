@@ -5,7 +5,7 @@ import {AbsoluteFill} from 'remotion';
 import * as THREE from 'three';
 import {Stage} from '../three/Stage';
 import {Rig, Lights} from '../three/Rig';
-import {Building, ModernCar, Tree, Sky, Ground, Glow, Particles, getGlow, textTex} from '../three/World';
+import {Building, ModernCar, Tree, Sky, Ground, Glow, Particles, getGlow, textTex, Bench, Birds, StreetLamp} from '../three/World';
 import {Character, Hat} from '../three/Character';
 import {useScreen} from '../three/Props';
 import {path, rng, prog, ease, clamp01, lerp} from '../lib';
@@ -29,7 +29,11 @@ const City: React.FC<{t: number}> = ({t}) => {
   const peds = useMemo(() => {
     const r = rng(9);
     const hats: Hat[] = ['hairM', 'hairF', 'cap', 'curly', 'bun', 'beanie'];
-    return Array.from({length: 12}, (_, i) => ({x: (r() - 0.5) * 6, z: 3 + r() * 6, hat: hats[i % 6], body: C.coats[(i * 3) % C.coats.length], seed: 600 + i, walk: i % 3 !== 0}));
+    const H2: Hat[] = ['pony', 'afro', 'buzz', 'bob', 'long', 'side', 'beanie', 'curly', 'bun', 'cap', 'pomp', 'hairM'];
+    const coats = ['hoodie', 'jacket', 'sweater', 'dress', 'suit', 'coat'] as const;
+    return Array.from({length: 14}, (_, i) => ({x: (r() - 0.5) * 6, z: 3 + r() * 6, hat: H2[i % 12], body: C.coats[(i * 3) % C.coats.length], seed: 600 + i, walk: i % 3 !== 0,
+      coat: coats[i % 6], build: (['normal', 'slim', 'tall', 'round', 'short'] as const)[i % 5], skin: [C.skin, C.skin2, C.skin3][i % 3], hair: ['#1a1410', '#7a3a1a', '#d0a050', '#3a2a1a'][i % 4],
+      glasses: i % 4 === 2, props: (i % 3 === 0 ? 'phone' : i % 5 === 1 ? 'cup' : 'none') as 'phone' | 'cup' | 'none'}));
   }, []);
   return (
     <group>
@@ -57,10 +61,16 @@ const City: React.FC<{t: number}> = ({t}) => {
         return <ModernCar key={i} position={[x, 0, 8.6 + (i % 2) * 1.4]} color={['#e94b4b', '#f2f2f2', '#2b67c9', '#1a1a1a'][i]} rotY={0} />;
       })}
       {peds.map((p, i) => (
-        <Character key={i} t={t} seed={p.seed} position={[p.walk ? ((p.x + t * 0.7 * (i % 2 ? 1 : -1) + 30) % 12) - 6 : p.x, 0.04, p.z]} hat={p.hat} body={p.body} coat={i % 2 ? 'hoodie' : 'coat'}
+        <Character key={i} t={t} seed={p.seed} position={[p.walk ? ((p.x + t * 0.7 * (i % 2 ? 1 : -1) + 30) % 12) - 6 : p.x, 0.04, p.z]} hat={p.hat} body={p.body} coat={p.coat} build={p.build} skin={p.skin} hair={p.hair} glasses={p.glasses} props={p.props}
           action={p.walk ? 'walk' : 'hold'} emotion={light > 0.3 ? 'happy' : 'neutral'} facing={p.walk ? (i % 2 ? 0.6 : -0.6) : 0} />
       ))}
-      {[-3.8, 3.8].map((x) => [2.5, 6.5].map((z) => <Tree key={`${x}${z}`} position={[x, 0, z]} t={t} seed={x + z} scale={0.9} />))}
+      {[-3.8, 3.8].map((x) => [2.5, 6.5].map((z) => <Tree key={`${x}${z}`} position={[x, 0, z]} t={t} seed={x + z} scale={0.9} color="#4f9a4a" />))}
+      {[[-4.3, 4.5], [4.3, 4.5]].map(([x, z], i) => <Bench key={i} position={[x, 0.02, z]} rotY={x < 0 ? Math.PI / 2 : -Math.PI / 2} />)}
+      {[-4.5, 4.5].map((x) => [1, 8].map((z) => <StreetLamp key={`${x}${z}`} position={[x, 0, z]} on={0.6 + light * 0.4} />))}
+      <Birds t={t} center={[0, 14, -4]} n={8} />
+      {/* ноутбукпен отырған адамдар (кофехана) */}
+      <Character t={t} seed={651} position={[-4.0, 0.04, 4.6]} coat="sweater" body="#d08a3a" hat="long" hair="#2a1a10" earrings sitting action="type" emotion={light > 0.3 ? 'happy' : 'focus'} facing={0.4} />
+      <mesh position={[-3.7, 0.78, 4.75]} rotation={[-0.3, 0.4, 0]}><boxGeometry args={[0.4, 0.26, 0.02]} /><meshStandardMaterial color="#c0c4cc" metalness={0.6} /></mesh>
       <Particles t={t} count={150} box={[30, 20, 30]} center={[0, 8, -6]} color="#ffe6b8" size={0.12} rise={0.2} />
     </group>
   );
@@ -182,7 +192,7 @@ export const S6: React.FC<{t: number}> = ({t}) => {
         {!space ? (
           <>
             <City t={t} />
-            <Character t={t} seed={77} position={[-0.3, 0.04, 4.9]} coat="hoodie" body="#2b67c9" hat="hairF" action="hold" emotion={t > 43.2 ? 'surprised' : 'focus'} look={0} scale={1.0} />
+            <Character t={t} seed={77} position={[-0.3, 0.04, 4.9]} coat="jacket" body="#2b67c9" hat="curly" hair="#2a1a10" skin={C.skin3} glasses="round" action="hold" emotion={t > 43.2 ? 'surprised' : 'focus'} look={0} scale={1.0} />
             <group position={[-0.3, 0.92, 5.25]} rotation={[-0.25, 0, 0]} scale={0.62}>
               <Phone t={t} />
             </group>

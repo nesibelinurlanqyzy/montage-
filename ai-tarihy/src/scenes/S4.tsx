@@ -85,9 +85,14 @@ const DeepBlue: React.FC<{t: number}> = ({t}) => {
     g.fillStyle = '#7fb2ff';
     g.fillText('DEEP BLUE', 20, 44);
     g.fillStyle = '#c8dcff';
-    for (let i = 0; i < 8; i++) {
-      const n = Math.floor((Math.sin(t * 7 + i * 3) + 1) * 4.99e7 + i * 1234567);
-      g.fillText(`${(n % 1e8).toString().padStart(8, '0')} pos/s`, 20, 92 + i * 34);
+    g.font = '700 26px Montserrat, sans-serif';
+    g.fillText('СЕКУНДЫНА ≈200 МЛН', 20, 100);
+    g.fillText('ПОЗИЦИЯ ЕСЕПТЕЙДІ', 20, 136);
+    // есептеу жолақтары
+    for (let i = 0; i < 5; i++) {
+      const w = (0.35 + 0.65 * Math.abs(Math.sin(t * 3 + i * 1.7))) * (W - 40);
+      g.fillStyle = '#16305e'; g.fillRect(20, 176 + i * 38, W - 40, 22);
+      g.fillStyle = i % 2 ? '#3d8bff' : '#7fb2ff'; g.fillRect(20, 176 + i * 38, w, 22);
     }
   }, [t]);
   const lbl = textTex('DEEP BLUE', {bg: '#0b2a6b', color: '#ffffff', size: 120, radius: 20});
@@ -118,19 +123,20 @@ const DeepBlue: React.FC<{t: number}> = ({t}) => {
 export const S4: React.FC<{t: number}> = ({t}) => {
   const crowd = useMemo(() => {
     const r = rng(97);
-    const hats: Hat[] = ['hairM', 'hairF', 'bald', 'curly', 'bun', 'cap', 'none'];
+    const hats: Hat[] = ['hairM', 'long', 'bald', 'curly', 'bun', 'cap', 'pomp', 'bob', 'afro', 'side', 'pony', 'buzz'];
     return Array.from({length: 26}, (_, i) => ({
       x: (i % 2 ? 1 : -1) * (3.9 + (Math.floor(i / 2) % 3) * 0.75 + (r() - 0.5) * 0.2), z: -1.6 + Math.floor(i / 6) * 0.85 + (r() - 0.5) * 0.3, hat: hats[i % hats.length], body: C.coats[Math.floor(r() * C.coats.length)], seed: 400 + i,
-      photo: i % 5 === 2,
+      photo: i % 5 === 2, build: (['normal', 'slim', 'round', 'tall', 'short'] as const)[i % 5], glasses: i % 4 === 1, skin: [C.skin, C.skin2, C.skin3][i % 3],
+      hair: ['#1a1410', '#5a3a1a', '#c08a3a', '#8a8a8a'][i % 4],
     }));
   }, []);
   const v = path(
     [
       {t: 29.56, v: [1.2, 4.6, 7.8, 0, 1.0, -0.6]},
       {t: 31.6, v: [0.2, 3.0, 5.0, 0, 0.95, -0.4]},
-      {t: 33.1, v: [-0.35, 2.5, 4.1, 0.1, 0.72, -0.5]},
-      {t: 35.7, v: [-0.4, 2.2, 3.7, 0.1, 0.78, -0.5]},
-      {t: 36.25, v: [0.2, 2.6, 4.3, 0.05, 1.0, -0.5]},
+      {t: 33.1, v: [0.1, 4.7, 5.0, 0.0, 0.5, -0.5]},
+      {t: 35.7, v: [0.05, 4.4, 4.6, 0.0, 0.5, -0.5]},
+      {t: 36.25, v: [0.2, 4.6, 4.9, 0.05, 0.6, -0.5]},
     ],
     t,
   );
@@ -146,16 +152,26 @@ export const S4: React.FC<{t: number}> = ({t}) => {
   });
   return (
     <AbsoluteFill>
-      <Stage fog={['#0a0c18', 9, 22]} exposure={1.0}>
+      <Stage fog={['#1c2244', 12, 28]} exposure={1.2}>
         <Rig pos={[v[0] + sx, v[1] + sy, v[2]]} look={v.slice(3)} fov={46 - tense * 4} />
-        <color attach="background" args={['#0a0c18']} />
-        <Lights sun="#ffffff" sunPos={[0, 10, 2]} sunI={1.6 - tense * 0.4} ambI={0.3} amb="#4a5080" hemiTop="#8090c0" hemiBottom="#141018" shadowSize={6} />
+        <color attach="background" args={['#1c2244']} />
+        <Lights sun="#ffffff" sunPos={[0, 10, 2]} sunI={1.6 - tense * 0.4} ambI={0.7} amb="#6a70a8" hemiTop="#8090c0" hemiBottom="#141018" shadowSize={6} />
         <spotLight position={[0, 6, 1]} angle={0.45} penumbra={0.6} intensity={60} color="#fff1d6" castShadow target-position={[0, 0.8, 0]} />
         <pointLight position={[0, 2, 0]} intensity={tense * 6 + impact * 30} color={impact > 0 ? '#ffffff' : '#ff3b3b'} distance={6} />
         {/* сахна */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[30, 30]} /><meshStandardMaterial color="#1a1c2a" roughness={0.6} /></mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[30, 30]} /><meshStandardMaterial color="#5a2a32" roughness={0.9} /></mesh>
+        {/* сатылы орындықтар, перде, прожекторлар */}
+        {[0, 1, 2].map((k) => <mesh key={k} position={[0, 0.25 + k * 0.5, -5.2 - k * 0.9]} receiveShadow><boxGeometry args={[16, 0.5 + k, 0.9]} /><meshStandardMaterial color={['#3a3f6a', '#343960', '#2e3356'][k]} /></mesh>)}
+        {Array.from({length: 24}, (_, i) => {
+          const k = i % 3, x = -7 + Math.floor(i / 3) * 2 + (k % 2) * 0.6;
+          return <mesh key={i} position={[x, 0.75 + k * 0.5 + Math.sin(t * 3 + i) * 0.02, -5.1 - k * 0.9]}><sphereGeometry args={[0.2, 12, 12]} /><meshStandardMaterial color={['#e0a87a', '#c98d68', '#f0c8a8'][i % 3]} /></mesh>;
+        })}
+        {[-1, 1].map((sd) => Array.from({length: 6}, (_, i) => <mesh key={`${sd}${i}`} position={[sd * (5 + i * 0.35), 3, -3.3 + i * 0.05]} rotation={[0, sd * 0.3, 0]}><cylinderGeometry args={[0.2, 0.2, 6, 10, 1, true, 0, Math.PI]} /><meshStandardMaterial color="#8a1e2a" side={2} roughness={0.8} /></mesh>))}
+        {[-3, 0, 3].map((x) => <group key={x} position={[x, 5.6, 0]}><mesh><cylinderGeometry args={[0.15, 0.25, 0.4, 12]} /><meshStandardMaterial color="#222" /></mesh><Glow position={[0, -0.25, 0]} size={1.4} color="#fff3d6" /></group>)}
         <mesh position={[0, 0.1, 0]} receiveShadow><cylinderGeometry args={[3.4, 3.5, 0.2, 48]} /><meshStandardMaterial color="#2a2f4a" /></mesh>
-        <mesh position={[0, 3, -3.5]}><planeGeometry args={[14, 6]} /><meshStandardMaterial color="#0f1430" /></mesh>
+        <mesh position={[0, 3, -3.5]}><planeGeometry args={[14, 6]} /><meshStandardMaterial color="#2a3468" /></mesh>
+        {/* үлкен демонстрациялық тақта */}
+        <mesh position={[-3.2, 2.6, -3.44]}><planeGeometry args={[1.8, 1.8]} /><meshBasicMaterial map={textTex('♔ ♕ ♖', {bg: '#efd9b4', color: '#3a2414', size: 160, w: 512, h: 512})} /></mesh>
         <mesh position={[0, 4.6, -3.45]}><planeGeometry args={[6, 0.9]} /><meshBasicMaterial map={textTex('1997 · NEW YORK', {bg: '#0f1430', color: '#9fb6ff', size: 110})} toneMapped={false} /></mesh>
         {/* үстел */}
         <mesh position={[0, 0.79, 0]} castShadow receiveShadow><boxGeometry args={[1.6, 0.06, 2.9]} /><meshStandardMaterial color="#2a1a10" /></mesh>
@@ -163,17 +179,18 @@ export const S4: React.FC<{t: number}> = ({t}) => {
         <Board t={t} />
         <Clock t={t} />
         <DeepBlue t={t} />
-        <Chair position={[-0.42, 0.2, 1.25]} rotY={0} color="#3a1a1a" />
+        <Chair position={[-0.42, 0.2, 1.55]} rotY={0} color="#3a1a1a" />
         {/* әлем чемпионы (мультфильм бейнесі) */}
         <Character
-          t={t} seed={41} position={[-0.42, 0.22, 1.5]} coat="suit" body="#2a2f3a" hat="curly" tie="#8a2e2e" sitting
+          t={t} seed={41} position={[-0.42, 0.22, 1.85]} coat="suit" body="#2a2f3a" hat="side" hair="#1a1410" tie="#8a2e2e" build="normal" sitting
           action={t > 35.75 ? 'chin' : t > 33.9 ? 'chin' : 'idle'} emotion={t > 35.75 ? 'worried' : t > 31.6 ? 'focus' : 'think'} look={1} facing={0.4}
         />
         {/* оператор (Deep Blue жүрісін тақтаға қояды) */}
-        <Character t={t} seed={42} position={[0.75, 0.22, -1.45]} coat="suit" body="#1f3a6b" hat="hairM" glasses sitting action={t > 33.1 && t < 33.9 ? 'point' : 'idle'} emotion="neutral" look={-1} facing={-0.3} />
+        <Character t={t} seed={42} position={[0.75, 0.22, -1.45]} coat="suit" body="#1f3a6b" hat="buzz" hair="#2a2a2a" glasses="square" skin={C.skin2} sitting action={t > 33.1 && t < 33.9 ? 'point' : 'idle'} emotion="neutral" look={-1} facing={-0.3} />
         {/* көрермендер, журналистер, фотографтар */}
         {crowd.map((c, i) => (
-          <Character key={i} t={t} seed={c.seed} position={[c.x, 0, c.z]} scale={0.95} hat={c.hat} body={c.body} coat={i % 3 ? 'suit' : 'coat'}
+          <Character key={i} t={t} seed={c.seed} position={[c.x, 0, c.z]} scale={0.95} hat={c.hat} body={c.body} coat={(['suit', 'jacket', 'sweater', 'dress', 'coat', 'vest'] as const)[i % 6]}
+            build={c.build} glasses={c.glasses} skin={c.skin} hair={c.hair} props={c.photo ? 'camera' : i % 7 === 3 ? 'clipboard' : 'none'}
             action={c.photo ? 'hold' : t > 35.75 ? (i % 2 ? 'cheer' : 'raise') : 'idle'} emotion={t > 35.75 ? 'surprised' : t > 31.6 ? 'worried' : 'neutral'} look={i % 2 ? -1 : 1} facing={i % 2 ? -0.5 : 0.5} />
         ))}
         {flashes.map(({c, on}, i) => on ? <Glow key={i} position={[c.x + 0.15, 1.45, c.z - 0.2]} size={2.4} color="#ffffff" opacity={1} /> : null)}

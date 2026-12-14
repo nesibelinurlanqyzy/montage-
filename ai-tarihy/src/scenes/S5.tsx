@@ -1,6 +1,7 @@
 // 5-КӨРІНІС — 2012, НЕЙРОНДЫҚ ЖЕЛІ (36.23–41.24 с)
 // Камера экран ішіне енеді → цифрлық кеңістік → суреттерді тану
 import React, {useMemo} from 'react';
+import {rng as rngN} from '../lib';
 import {AbsoluteFill} from 'remotion';
 import * as THREE from 'three';
 import {Stage} from '../three/Stage';
@@ -118,10 +119,12 @@ export const S5: React.FC<{t: number}> = ({t}) => {
   );
   return (
     <AbsoluteFill>
-      <Stage bg="#030816" exposure={1.1}>
+      <Stage bg="#0c1a44" exposure={1.15}>
         <Rig pos={v.slice(0, 3)} look={v.slice(3)} fov={52} roll={Math.sin(t * 0.7) * 0.04} />
-        <color attach="background" args={['#030816']} />
-        <fog attach="fog" args={['#030816', 8, 30]} />
+        <color attach="background" args={['#0c1a44']} />
+        <Nebula t={t} />
+        {/* цифрлық еден торы */}
+        <gridHelper args={[60, 60, '#3d8bff', '#1d3a7a']} position={[0, -3.2, 0]} />
         <points geometry={bgGeo}>
           <pointsMaterial size={0.09} color="#4f8bff" map={getGlow()} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
         </points>
@@ -147,7 +150,7 @@ export const S5: React.FC<{t: number}> = ({t}) => {
           const out = clamp01((t - (OBJS[i + 1]?.at ?? 99)) / 0.4);
           if (a <= 0 || out >= 1) return null;
           return (
-            <group key={i} position={[0.15 + out * -3, -0.35, 2.6]} rotation={[0, 0.12, 0]} scale={a * (1 - out) * 0.82}>
+            <group key={i} position={[0.15 + out * -3, 0.2, 2.6]} rotation={[0, 0.12, 0]} scale={a * (1 - out) * 0.66}>
               <mesh position={[0, 0, -0.01]}><planeGeometry args={[1.95, 1.95]} /><meshBasicMaterial color="#ffffff" toneMapped={false} /></mesh>
               <mesh><planeGeometry args={[1.8, 1.8]} /><meshBasicMaterial map={texs[i]} toneMapped={false} /></mesh>
               <RecogFrame t={t} at={o.at} i={i} />
@@ -159,6 +162,34 @@ export const S5: React.FC<{t: number}> = ({t}) => {
       {/* экранға кіру: жарық тесік */}
       <AbsoluteFill style={{background: '#bfe0ff', opacity: 1 - prog(t, 36.23, 36.6)}} />
     </AbsoluteFill>
+  );
+};
+
+// Түрлі-түсті цифрлық тұмандық — бос қара фон болмасын
+let nebTex: THREE.CanvasTexture | null = null;
+const Nebula: React.FC<{t: number}> = ({t}) => {
+  if (!nebTex) {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+    const g = c.getContext('2d')!;
+    const gr = g.createLinearGradient(0, 0, 0, 512);
+    gr.addColorStop(0, '#0a1440'); gr.addColorStop(0.45, '#1a3a8a'); gr.addColorStop(0.6, '#3a2a8a'); gr.addColorStop(1, '#0a1030');
+    g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
+    const r = rngN(5);
+    for (let i = 0; i < 26; i++) {
+      const x = r() * 1024, y = 120 + r() * 280, rad = 60 + r() * 160;
+      const rg = g.createRadialGradient(x, y, 0, x, y, rad);
+      const col = ['rgba(80,160,255,', 'rgba(170,90,255,', 'rgba(40,220,220,', 'rgba(255,120,200,'][i % 4];
+      rg.addColorStop(0, col + '0.35)'); rg.addColorStop(1, col + '0)');
+      g.fillStyle = rg; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+    for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(220,235,255,${r()})`; g.fillRect(r() * 1024, r() * 512, 1.5, 1.5); }
+    nebTex = new THREE.CanvasTexture(c); nebTex.colorSpace = THREE.SRGBColorSpace;
+  }
+  return (
+    <mesh rotation={[0, t * 0.02, 0]}>
+      <sphereGeometry args={[40, 48, 24]} />
+      <meshBasicMaterial map={nebTex} side={THREE.BackSide} toneMapped={false} fog={false} />
+    </mesh>
   );
 };
 

@@ -33,14 +33,24 @@ export const prog = (tSec: number, a: number, b: number, e: (x: number) => numbe
   e(clamp01((tSec - a) / (b - a)));
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const lerp3 = (a: number[], b: number[], t: number) => a.map((v, i) => lerp(v, b[i], t));
-// бірнеше кілттік нүкте бойынша камера жолы
+// бірнеше кілттік нүкте бойынша камера жолы — Catmull-Rom/Hermite сплайн:
+// жылдамдық үздіксіз, камера кілттерде тоқтамайды; басы мен соңы ғана жұмсақ баяулайды.
 export type Key = {t: number; v: number[]};
-export const path = (keys: Key[], tSec: number, e = ease.inOut) => {
+export const path = (keys: Key[], tSec: number, _e?: (x: number) => number) => {
+  const n = keys.length;
   if (tSec <= keys[0].t) return keys[0].v;
-  for (let i = 0; i < keys.length - 1; i++) {
-    const a = keys[i], b = keys[i + 1];
-    if (tSec <= b.t) return lerp3(a.v, b.v, e((tSec - a.t) / (b.t - a.t)));
-  }
-  return keys[keys.length - 1].v;
+  if (tSec >= keys[n - 1].t) return keys[n - 1].v;
+  let i = 0;
+  while (i < n - 2 && tSec > keys[i + 1].t) i++;
+  const a = keys[i], b = keys[i + 1];
+  const h = b.t - a.t;
+  const u = (tSec - a.t) / h;
+  const tan = (k: number, c: number) => {
+    if (k === 0 || k === n - 1) return 0;
+    return (keys[k + 1].v[c] - keys[k - 1].v[c]) / (keys[k + 1].t - keys[k - 1].t);
+  };
+  const u2 = u * u, u3 = u2 * u;
+  const h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
+  return a.v.map((_, c) => h00 * a.v[c] + h10 * h * tan(i, c) + h01 * b.v[c] + h11 * h * tan(i + 1, c));
 };
 export {interpolate, Easing};

@@ -6,7 +6,7 @@ import {C} from '../theme';
 
 export const Titles: React.FC<{t: number}> = () => (
   <AbsoluteFill>
-    <BigTitle text="1950-ЖЖ." from={0.25} to={3.0} y={300} size={150} sub="70+ ЖЫЛ БҰРЫН" />
+    <BigTitle text="1950 ЖЫЛДАР" from={0.25} to={3.0} y={300} size={150} sub="70 ЖЫЛДАН АСТАМ БҰРЫН" />
     <BigTitle text="≈167 м²" from={7.45} to={8.75} y={300} size={150} sub="27 ТОННА · ENIAC" />
     <BigTitle text="1956" from={8.92} to={12.3} y={290} sub="DARTMOUTH" subColor="#2f5d9e" />
     <BigTitle text="ЖАСАНДЫ ИНТЕЛЛЕКТ" from={16.7} to={19.8} y={300} size={84} sub="ЖАҢА ҒЫЛЫМ САЛАСЫ" />
