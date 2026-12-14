@@ -104,7 +104,7 @@ const Panel: React.FC<{t: number; at: number; pos: [number, number, number]; rot
 export const S8: React.FC<{t: number}> = ({t}) => {
   const v = path(
     [
-      {t: 52.3, v: [0, 1.7, 2.6, 0, 1.5, 0]},
+      {t: 52.3, v: [0.6, 0.95, 4.2, -0.2, 1.35, -0.2]},
       {t: 53.6, v: [-1.8, 1.5, 4.6, 0, 1.7, 0]},
       {t: 55.6, v: [1.9, 1.6, 4.8, 0, 1.75, 0]},
       {t: 57.96, v: [0, 1.8, 5.8, 0, 1.85, 0]},
