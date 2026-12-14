@@ -1,0 +1,21 @@
+{
+  "name": "ai-tarihy",
+  "private": true,
+  "type": "module",
+  "scripts": {},
+  "dependencies": {
+    "@fontsource/montserrat": "^5.3.1",
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/three": "^4.0.550",
+    "@types/react": "^19.3.4",
+    "@types/three": "^0.187.0",
+    "gsap": "^3.15.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.550",
+    "three": "^0.169.0",
+    "typescript": "^7.0.2"
+  }
+}
