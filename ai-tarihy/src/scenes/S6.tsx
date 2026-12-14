@@ -31,7 +31,7 @@ const City: React.FC<{t: number}> = ({t}) => {
     const hats: Hat[] = ['hairM', 'hairF', 'cap', 'curly', 'bun', 'beanie'];
     const H2: Hat[] = ['pony', 'afro', 'buzz', 'bob', 'long', 'side', 'beanie', 'curly', 'bun', 'cap', 'pomp', 'hairM'];
     const coats = ['hoodie', 'jacket', 'sweater', 'dress', 'suit', 'coat'] as const;
-    return Array.from({length: 14}, (_, i) => ({x: (r() - 0.5) * 6, z: 3 + r() * 6, hat: H2[i % 12], body: C.coats[(i * 3) % C.coats.length], seed: 600 + i, walk: i % 3 !== 0,
+    return Array.from({length: 14}, (_, i) => ({x: (r() - 0.5) * 6, z: 2.5 + r() * 4.5, hat: H2[i % 12], body: C.coats[(i * 3) % C.coats.length], seed: 600 + i, walk: i % 3 !== 0,
       coat: coats[i % 6], build: (['normal', 'slim', 'tall', 'round', 'short'] as const)[i % 5], skin: [C.skin, C.skin2, C.skin3][i % 3], hair: ['#1a1410', '#7a3a1a', '#d0a050', '#3a2a1a'][i % 4],
       glasses: i % 4 === 2, props: (i % 3 === 0 ? 'phone' : i % 5 === 1 ? 'cup' : 'none') as 'phone' | 'cup' | 'none'}));
   }, []);

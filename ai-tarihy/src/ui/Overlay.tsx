@@ -32,7 +32,7 @@ export const Subtitles: React.FC<{words: Word[]; y?: number; hide?: (t: number) 
   words.forEach((w, i) => {
     const prev = words[i - 1];
     const len = cur.reduce((a, b) => a + b.w.length, 0) + w.w.length;
-    if (cur.length && (cur.length >= 3 || len > 18 || (prev && w.s - prev.e > 0.35) || /[.!?…]$/.test(prev?.w || ''))) {
+    if (cur.length && (cur.length >= 3 || len > 15 || (prev && w.s - prev.e > 0.35) || /[.!?…]$/.test(prev?.w || ''))) {
       groups.push(cur);
       cur = [];
     }
