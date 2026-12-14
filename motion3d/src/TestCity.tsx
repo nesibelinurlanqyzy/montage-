@@ -28,6 +28,7 @@ const useGsap = (t: number) => {
       .to(s.bars, { h: 1, duration: 0.9, ease: "elastic.out(1,0.6)", stagger: 0.12 }, 2.9)
       .to(s.temp, { v: -12, duration: 1.4, ease: "power2.out" }, 2.9)
       .to(s.card, { o: 0, y: -40, duration: 0.5, ease: "power2.in" }, 6.3)
+      .to(s.kicker, { o: 0, x: 60, duration: 0.4, ease: "power2.in" }, 6.4)
       .to(s.letters, { o: 0.0, y: -60, duration: 0.4, stagger: 0.03, ease: "power2.in" }, 6.4)
       .to(s.done, { o: 1, s: 1, duration: 0.6, ease: "back.out(2.5)" }, 6.8);
     return { s, tl };
