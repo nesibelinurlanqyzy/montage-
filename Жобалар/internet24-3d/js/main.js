@@ -133,7 +133,7 @@ window.__render = async (t) => {
   renderer.setRenderTarget(null);
   composer.render();
   octx.clearRect(0, 0, pw, ph);
-  drawOverlay(octx, t, pw / W);
+  if (!window.__noov) drawOverlay(octx, t, pw / W);
   return true;
 };
 window.__prepare = async () => {
