@@ -7,7 +7,7 @@ import {ease, clamp01} from '../lib';
 
 export type Word = {w: string; s: number; e: number; key?: boolean};
 
-const stroke = (px: number, color = '#141010') =>
+export const stroke = (px: number, color = '#141010') =>
   // қалың контур (референстегідей)
   Array.from({length: 16}, (_, i) => {
     const a = (i / 16) * Math.PI * 2;
