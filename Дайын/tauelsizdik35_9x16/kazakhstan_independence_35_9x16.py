@@ -38,8 +38,9 @@ PANEL_Y = int(H * 0.65)         # lower 35 % = code editor
 SAFE_X, SAFE_TOP = 240, 560     # Reels UI safe zone (sides / top)
 MAP_W_PX = 1680                 # map width on screen (inside safe zone)
 MAP_CY, TITLE_CY = 1330, 2075   # screen centre of map / title
-NX = 520                        # map voxel columns
-SUB = 2                         # golden voxels are SUB x finer
+NX = 300                        # map voxel columns (visible cubes)
+SUB = 2                         # sun/eagle voxels are SUB x finer
+ORN_SUB = 3                     # ornament voxels (smaller motif)
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS, FONTS = os.path.join(HERE, "assets"), os.path.join(HERE, "fonts")
 SVG = os.path.join(ASSETS, "Flag_of_Kazakhstan.svg")
@@ -100,7 +101,8 @@ def sample_kazakhstan_voxels(geojson, nx=NX):
     ny, c = mask.shape[0], 2.0 / nx
     gy, gx = np.mgrid[0:ny, 0:nx]
     gx, gy = -1 + (gx + 0.5) * c, (ny / 2 - gy - 0.5) * c
-    h = 4.0 + 0.0 * gx                    # smooth, uniform surface
+    rnd = np.random.default_rng(4).random(gx.shape)
+    h = 4.0 + 0.35 * rnd                  # each cube a little different
     return gx, gy, h, mask
 
 
@@ -146,7 +148,7 @@ def flag_symbols(gx, gy, mask, sun_xy=(0.03, 0.135), k=0.00255):
     """Golden voxels of sun, eagle and ornament taken from the SVG."""
     alpha, ppu = flag_gold_alpha(SVG)
     c = 2.0 / NX
-    cg = c / SUB
+    cg, co = c / SUB, c / ORN_SUB
     ys, xs = np.where(alpha[:, : 160 * ppu] > 0.5)          # ornament bbox
     ox0, ox1, oy0, oy1 = xs.min() / ppu, xs.max() / ppu, ys.min() / ppu, ys.max() / ppu
     out = []
@@ -159,18 +161,18 @@ def flag_symbols(gx, gy, mask, sun_xy=(0.03, 0.135), k=0.00255):
     kind = np.where(r < SUN_RAYS_R, 1, 2)
     sel = cov > 0.5
     out.append((sun_xy[0] + (FX - SUN_C[0]) * k, sun_xy[1] - (FY - SUN_C[1]) * k,
-                kind, r / SUN_RAYS_R, sel))
+                kind, r / SUN_RAYS_R, sel, cg))
     # ornament: fitted inside the western part of the map
     i, j, wc, hc = fit_ornament(mask, (oy1 - oy0) / (ox1 - ox0))
     ko = wc * c / (ox1 - ox0)
     x0 = gx[0, i] - c / 2
     y0 = gy[j, 0] + c / 2 - (hc * c - (oy1 - oy0) * ko) / 2
-    OX, OY = np.meshgrid(np.arange(ox0, ox1, cg / ko), np.arange(oy0, oy1, cg / ko))
-    cov = voxelize_svg(alpha, ppu, OX, OY, cg / ko)
-    out.append((x0 + (OX - ox0) * ko + cg / 2, y0 - (OY - oy0) * ko - cg / 2,
-                np.full(OX.shape, 3), (OY - oy0) / (oy1 - oy0), cov > 0.5))
-    vx, vy, vk, vr = [], [], [], []
-    for X, Y, K, R, S in out:
+    OX, OY = np.meshgrid(np.arange(ox0, ox1, co / ko), np.arange(oy0, oy1, co / ko))
+    cov = voxelize_svg(alpha, ppu, OX, OY, co / ko)
+    out.append((x0 + (OX - ox0) * ko + co / 2, y0 - (OY - oy0) * ko - co / 2,
+                np.full(OX.shape, 3), (OY - oy0) / (oy1 - oy0), cov > 0.5, co))
+    vx, vy, vk, vr, vc = [], [], [], [], []
+    for X, Y, K, R, S, cs in out:
         mi = np.clip(((mask.shape[0] / 2 - Y[S] / c)).astype(int), 0, mask.shape[0] - 1)
         mj = np.clip(((X[S] + 1) / c).astype(int), 0, NX - 1)
         keep = mask[mi, mj]
@@ -178,8 +180,9 @@ def flag_symbols(gx, gy, mask, sun_xy=(0.03, 0.135), k=0.00255):
         vy += [Y[S][keep]]
         vk += [np.broadcast_to(K, X.shape)[S][keep]]
         vr += [R[S][keep]]
+        vc += [np.full(keep.sum(), cs)]
         print(f"symbol voxels: {keep.sum()}  outside map: {(~keep).sum()}")
-    return [np.concatenate(a) for a in (vx, vy, vk, vr)]
+    return [np.concatenate(a) for a in (vx, vy, vk, vr, vc)]
 
 
 # --------------------------------------------------------------- the scene
@@ -202,25 +205,25 @@ def build_scene():
     rng = np.random.default_rng(35)
     gx, gy, h, mask = sample_kazakhstan_voxels(GEOJSON)
     c = 2.0 / NX
-    sx, sy, kind, rr = flag_symbols(gx, gy, mask)
+    sx, sy, kind, rr, gcell = flag_symbols(gx, gy, mask)
     # contact shadow of the golden relief on the blue surface
     gm = np.zeros(mask.shape, np.float32)
     mi = np.clip((mask.shape[0] / 2 - sy / c).astype(int), 0, mask.shape[0] - 1)
     mj = np.clip(((sx + 1) / c).astype(int), 0, NX - 1)
-    np.add.at(gm, (mi, mj), 1.0 / SUB ** 2)
-    sh = cv2.warpAffine(gm, np.float32([[1, 0, -0.8], [0, 1, 1.6]]), gm.shape[::-1])
+    np.add.at(gm, (mi, mj), (gcell / c) ** 2)
+    sh = cv2.warpAffine(gm, np.float32([[1, 0, -0.5], [0, 1, 1.0]]), gm.shape[::-1])
     sh = np.clip(cv2.GaussianBlur(sh, (0, 0), 1.3) * 1.3, 0, 1)
     m = mask
     nm, ng = m.sum(), len(sx)
     tgt = np.zeros((nm + ng, 3))
     tgt[:nm, 0], tgt[:nm, 1] = gx[m], gy[m]
-    tgt[nm:, 0], tgt[nm:, 1], tgt[nm:, 2] = sx, sy, 3.95 * c
-    hz = np.concatenate([h[m] * c, np.where(kind == 3, 1.0, 1.35) * c])
-    half = np.concatenate([np.full(nm, 0.5 * c), np.full(ng, 0.5 * c / SUB)])
+    tgt[nm:, 0], tgt[nm:, 1], tgt[nm:, 2] = sx, sy, 4.3 * c
+    hz = np.concatenate([h[m] * c, (np.where(kind == 3, 0.8, 1.1) + 0.3 * rng.random(ng)) * c])
+    half = np.concatenate([np.full(nm, 0.47 * c), 0.47 * gcell])
     col = np.zeros((nm + ng, 3))
-    col[:nm] = BLUE_BASE * (0.95 + 0.09 * rng.random((nm, 1)))
+    col[:nm] = BLUE_BASE * (0.90 + 0.16 * rng.random((nm, 1)))
     col[:nm] *= (1 - 0.45 * sh[m])[:, None]
-    col[nm:] = GOLD * (0.94 + 0.08 * rng.random((ng, 1)))
+    col[nm:] = GOLD * (0.88 + 0.16 * rng.random((ng, 1)))
     col[nm:][kind == 3] *= 0.93
     gold = np.r_[np.zeros(nm), np.ones(ng)]
     delay = np.empty(nm + ng)
@@ -323,7 +326,7 @@ def _tri(img, zb, al, x0, y0, z0, a0, x1, y1, z1, a1, x2, y2, z2, a2,
                 u = w0 * u0 + w1 * u1 + w2 * u2
                 v = w0 * v0 + w1 * v1 + w2 * v2
                 d = min(min(u, 1 - u) * lu, min(v, 1 - v) * lv)
-                m = 0.80 + 0.20 * min(d / 1.6, 1.0)
+                m = 0.50 + 0.50 * min(max(d, 0.0) / 2.4, 1.0) ** 0.7
             zb[py, px] = z
             img[py, px, 0] = r * m
             img[py, px, 1] = g * m
