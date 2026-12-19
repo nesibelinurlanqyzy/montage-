@@ -33,7 +33,7 @@ SS = 2                        # supersampling of the 3D layer
 PANEL_Y = int(H * 0.65)       # lower 35 % = code editor
 TREE_PX = 1760                # tree + star height on screen
 TREE_CY = 1500                # screen y of the tree centre
-V = 0.016                     # voxel edge (model units, tree ~2.2 tall)
+V = 0.012                     # voxel edge (model units, tree ~2.2 tall)
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONTS = os.path.join(HERE, "fonts")
 
@@ -80,13 +80,10 @@ class VoxelSet:
 
 # ---------------------------------------------------------- tree builders
 def scatter_particles(n, rng):
-    """Cloud of voxels drifting through space before the build."""
-    cloud = np.column_stack([rng.uniform(-1.1, 1.1, n),
-                             rng.uniform(-0.9, 0.9, n),
-                             rng.uniform(-0.1, 2.3, n)])
-    appear = rng.uniform(0.1, 2.6, n)                # fade in 0-3 s
-    early = rng.random(n) < 0.06                     # these float first
-    return cloud, appear, early
+    """Start points out in the darkness: a wide shell around the tree."""
+    d = rng.normal(size=(n, 3))
+    d /= np.linalg.norm(d, axis=1, keepdims=True)
+    return d * rng.uniform(1.4, 2.6, (n, 1)) + [0.0, 0.0, 1.1]
 
 
 def make_trunk(vs, rng, h=1.70, r=0.075):
@@ -96,7 +93,7 @@ def make_trunk(vs, rng, h=1.70, r=0.075):
     flare = r * (1 - 0.7 * Z.ravel() / h + 0.6 * np.exp(-Z.ravel() / 0.06))
     pts = np.c_[flare * np.cos(A.ravel()), flare * np.sin(A.ravel()), Z.ravel()]
     col = BARK * rng.uniform(0.65, 1.1, (len(pts), 1))
-    vs.add(pts, col, "trunk", delay=3.0 + 0.8 * pts[:, 2] / h)
+    vs.add(pts, col, "trunk", delay=0.4 + 1.2 * pts[:, 2] / h)
 
 
 def make_branches(vs, rng, levels=17, h=1.85, R=0.80):
@@ -128,7 +125,7 @@ def make_branches(vs, rng, levels=17, h=1.85, R=0.80):
             pts, uu = np.concatenate(pts), np.concatenate(uu)
             shade = (0.55 + 0.55 * uu)[:, None] * rng.uniform(0.8, 1.15, (len(uu), 1))
             col = (GREEN * (1 - uu[:, None] ** 2) + TIP_GREEN * uu[:, None] ** 2) * shade
-            vs.add(pts, col, "branch", delay=3.3 + 2.4 * t + 0.6 * uu)
+            vs.add(pts, col, "branch", delay=1.0 + 4.8 * t + 0.7 * uu)
             tips.append((stem[int(len(s) * 0.93)], d, t))
     z = np.arange(h - 0.12, h + 0.10, V)                    # leader shoot
     lead = np.c_[np.zeros((len(z), 2)), z]
@@ -138,7 +135,7 @@ def make_branches(vs, rng, levels=17, h=1.85, R=0.80):
             ok = m < ln
             lead = np.r_[lead, np.c_[m * np.cos(a) + 0 * z[ok], m * np.sin(a) + 0 * z[ok],
                                      z[ok] - 0.5 * m]]
-    vs.add(lead, TIP_GREEN * 0.8, "branch", delay=5.9 + 0.4 * (lead[:, 2] - h) / 0.1)
+    vs.add(lead, TIP_GREEN * 0.8, "branch", delay=5.8 + 0.4 * (lead[:, 2] - h) / 0.1)
     return tips
 
 
@@ -170,7 +167,7 @@ def make_ground(vs, rng, R=0.62):
     pts += [np.c_[x[hgt > 1], y[hgt > 1], np.zeros((hgt > 1).sum())]]
     pts = np.concatenate(pts)
     vs.add(pts, SNOW * rng.uniform(0.7, 0.95, (len(pts), 1)), "ground",
-           delay=3.0 + 0.6 * rng.random(len(pts)))
+           delay=0.3 + 0.8 * rng.random(len(pts)))
 
 
 def make_ornaments(vs, rng, tips, count=46):
@@ -202,7 +199,7 @@ def make_ornaments(vs, rng, tips, count=46):
         col = np.r_[(RED if red else GOLD) * tiles, np.tile(GOLD, (6, 1))]
         off = rng.normal(0, 1, (len(pts), 3))
         off *= rng.uniform(0.12, 0.35, (len(pts), 1)) / np.linalg.norm(off, axis=1)[:, None]
-        t0 = 7.0 + 2.8 * n / len(chosen)
+        t0 = 7.2 + 2.6 * n / len(chosen)
         vs.add(pts, col, "ornament", delay=t0 + 0.3 * rng.random(len(pts)),
                size=V / 2, metal=0.9, fly=1.0, offset=off)
 
@@ -217,14 +214,14 @@ def make_garland(vs, rng, turns=4.4, n=3200, bulbs=72):
     sag = 0.025 * np.sin(np.pi * (k - np.floor(k)))        # dips between bulbs
     wire = np.c_[rad * np.cos(ang), rad * np.sin(ang), z - sag]
     off = np.c_[np.cos(ang), np.sin(ang), np.zeros(n)] * 0.15
-    vs.add(wire, GOLD * 0.6, "garland", delay=11.0 + 3.4 * u, size=V / 2,
+    vs.add(wire, GOLD * 0.6, "garland", delay=10.3 + 3.0 * u, size=V / 2,
            metal=0.6, fly=0.5, offset=off)
     for b in range(bulbs):
         j = int((b + 0.5) / bulbs * (n - 1))
         cube = np.array([[x, y, zz] for x in (0, 1) for y in (0, 1) for zz in (0, 1)])
         pts = wire[j] + (cube - 0.5) * V / 2 - [0, 0, V / 2]
-        vs.add(pts, [1.0, 0.80, 0.38], "bulb", delay=11.0 + 3.4 * u[j], size=V / 2,
-               lit=11.5 + 3.4 * u[j], fly=0.5, offset=np.tile(off[j], (8, 1)))
+        vs.add(pts, [1.0, 0.80, 0.38], "bulb", delay=10.3 + 3.0 * u[j], size=V / 2,
+               lit=10.8 + 3.0 * u[j], fly=0.5, offset=np.tile(off[j], (8, 1)))
 
 
 def make_star(vs, rng, cz=2.08, R=0.17, r=0.072, depth=0.07):
@@ -242,7 +239,7 @@ def make_star(vs, rng, cz=2.08, R=0.17, r=0.072, depth=0.07):
     pts = np.r_[pts, stem]
     off = np.c_[rng.normal(0, 0.35, (len(pts), 2)), -rng.uniform(0.6, 1.4, len(pts))]
     vs.add(pts, GOLD * rng.uniform(0.9, 1.1, (len(pts), 1)), "star",
-           delay=15.0 + 0.9 * rng.random(len(pts)), size=V / 2, metal=1.0,
+           delay=13.2 + 0.8 * rng.random(len(pts)), size=V / 2, metal=1.0,
            fly=1.1, offset=off)
 
 
@@ -258,38 +255,33 @@ def build_scene():
     make_star(vs, rng)
     d = vs.finish()
     n = len(d["p"])
-    cloud, appear, early = scatter_particles(n, rng)
+    cloud = scatter_particles(n, rng)
     big = np.isin(d["group"], ["trunk", "branch", "ground"])
-    early &= big | (rng.random(n) < 0.5)
     offset = d["offset"].copy()
-    far = big & ~early
-    offset[far] = 0.55 * (cloud[far] - d["p"][far])           # fly in from cloud
-    offset[early] = cloud[early] - d["p"][early]
-    appear = np.where(early, appear, d["delay"] - 0.35)
+    offset[big] = cloud[big] - d["p"][big]           # fly in from the dark
+    d["fly"][big] = 1.6
     print(f"voxels: {n}  " + "  ".join(f"{g}={np.sum(d['group'] == g)}"
                                          for g in np.unique(d["group"])))
     return dict(target=d["p"], half=d["size"] / 2 * 0.94, col=d["col"],
                 metal=d["metal"], delay=d["delay"], fly=d["fly"], lit=d["lit"],
-                offset=offset, appear=appear, n=n,
+                offset=offset, appear=d["delay"], n=n,
                 phase=rng.uniform(0, 2 * np.pi, n),
-                swirl=rng.uniform(0.5, 1.4, n) * rng.choice([-1, 1], n),
-                float_size=np.where(early, 0.5, 0.3))
+                swirl=rng.uniform(0.5, 1.4, n) * rng.choice([-1, 1], n))
 
 
 def assemble(sc, t):
     """Each voxel eases from its particle position onto the tree."""
     p = np.clip((t - sc["delay"]) / sc["fly"], 0.0, 1.0)
     e = 1 - (1 - p) ** 3                                 # ease-out cubic
-    ph = sc["phase"][:, None] + [0.0, 2.1, 4.2]
-    off = sc["offset"] + 0.03 * np.sin(0.7 * t + ph) * (sc["float_size"][:, None] > 0.5)
+    off = sc["offset"]
     a = (1 - e) * sc["swirl"]
     ca, sa = np.cos(a), np.sin(a)
     pos = sc["target"].copy()
     pos[:, 0] += (1 - e) * (ca * off[:, 0] - sa * off[:, 1])
     pos[:, 1] += (1 - e) * (sa * off[:, 0] + ca * off[:, 1])
     pos[:, 2] += (1 - e) * off[:, 2]
-    show = smooth(sc["appear"], sc["appear"] + 0.5, t)
-    half = sc["half"] * show * (1 + sc["float_size"] * (1 - e))
+    show = smooth(sc["appear"], sc["appear"] + 0.3, t)   # nothing before
+    half = sc["half"] * show * (0.35 + 0.65 * e)
     glow = 0.35 * (1 - e) ** 2 * show
     on = smooth(sc["lit"], sc["lit"] + 0.3, t)           # bulbs light up
     glow += on * (1.5 + 0.6 * np.sin(7 * t + 5 * sc["phase"]))
@@ -297,8 +289,8 @@ def assemble(sc, t):
 
 
 def camera_pose(t):
-    """Slow drift during the build, then a reveal turn at 17-20 s."""
-    yaw = 0.06 * t + 1.5 * smooth(16.8, 20.0, t)
+    """Slow drift during the build, then one full 360-degree turn."""
+    yaw = 0.04 * t + 2 * np.pi * smooth(15.2, 20.0, t)
     pitch = np.radians(6 + 2 * smooth(15, 20, t))
     dist = 4.6 - 0.2 * smooth(0, 20, t)
     cy, sy, cp, sp = np.cos(yaw), np.sin(yaw), np.cos(pitch), np.sin(pitch)
@@ -469,12 +461,12 @@ def code_segments():
     """The editor types the real builder functions of this file while the
     part of the tree each one makes is being assembled."""
     src = inspect.getsource
-    return [("import numpy as np\nfrom numba import njit\n\n" + src(scatter_particles), 0.15, 3.0),
-            ("\n" + src(make_trunk) + "\n" + src(make_branches), 3.0, 7.0),
-            ("\n" + src(make_ornaments), 7.0, 11.0),
-            ("\n" + src(make_garland), 11.0, 15.0),
-            ("\n" + src(make_star), 15.0, 17.0),
-            ("\n" + src(camera_pose), 17.0, 19.6)]
+    return [("import numpy as np\nfrom numba import njit\n\n" + src(scatter_particles), 0.15, 1.0),
+            ("\n" + src(make_trunk) + "\n" + src(make_branches), 1.0, 7.0),
+            ("\n" + src(make_ornaments), 7.0, 10.3),
+            ("\n" + src(make_garland), 10.3, 13.2),
+            ("\n" + src(make_star), 13.2, 15.2),
+            ("\n" + src(camera_pose), 15.2, 19.6)]
 
 
 class CodePanel:

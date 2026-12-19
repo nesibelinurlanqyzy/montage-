@@ -2,7 +2,7 @@
 
 Output: `../Christmas_Tree_3D_Assembly_4K.mp4` (2160×3840, 9:16, 30 fps, 20 s, 600 frames)
 
-The whole video is built by code in `christmas_tree_3d.py`. No image is used as a texture. About 150,000 cubes make up the scene, and each one is a real 3D box rasterised with a z-buffer (numba), at 2× supersampling.
+The whole video is built by code in `christmas_tree_3d.py`. No image is used as a texture. About 300,000 small cubes make up the scene, and each one is a real 3D box rasterised with a z-buffer (numba), at 2× supersampling.
 
 | Part | Builder |
 |---|---|
@@ -16,12 +16,11 @@ The whole video is built by code in `christmas_tree_3d.py`. No image is used as 
 | Slow drift and the reveal turn | `camera_pose` |
 
 Timeline:
-- 0–3 s: particles drift in.
-- 3–7 s: trunk, then branches from the bottom up.
-- 7–11 s: ornaments.
-- 11–15 s: garland and lights.
-- 15–17 s: the star.
-- 17–20 s: the camera turns around the finished tree.
+- 0–7 s: starting from an empty frame, particles fly in from the dark and build the trunk, then the branches from the bottom up.
+- 7–10 s: ornaments.
+- 10–13 s: garland and lights.
+- 13–15 s: the star.
+- 15–20 s: one full 360° turn.
 
 The lower 35% of the frame types the real builder functions while they run.
 
