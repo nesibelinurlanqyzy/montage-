@@ -1,0 +1,278 @@
+import React from 'react';
+
+// Сафия — векторлық кейіпкер. Бөліктері: бас, көз, қабақ, қас, ауыз, хиджаб,
+// дене, иық, шынтақ, білек, алақан, аяқ. Координат басы (0,0) — мойын түбі.
+// Кейіпкердің ОҢ қолы — көрерменнің СОЛ жағында (x < 0).
+
+export const C = {
+	skin: '#F2C7A0',
+	skinShade: '#E3AE86',
+	line: '#4A3222',
+	hijab: '#F3E6C8',
+	hijabShade: '#E1CDA2',
+	hijabDeep: '#CDB383',
+	dress: '#5B8A6F',
+	dressShade: '#4A765D',
+	dressDeep: '#3E654F',
+	gold: '#E2B44C',
+	goldDeep: '#B9892A',
+	iris: '#5A3720',
+	lip: '#C9776A',
+	mouth: '#7A2E2A',
+	shoe: '#F1E2C2',
+};
+
+export type ArmPose = {
+	sh: number; // иық бұрышы (градус). Оң қол: + = сыртқа. Сол қол: - = сыртқа
+	el: number; // шынтақ бұрышы
+	wr?: number; // білезік бұрышы
+	hold?: 'spoon' | 'spoonFood' | null;
+	open?: boolean; // алақан ашық (ишара)
+};
+
+export type Expr = 'smile' | 'calm' | 'happy' | 'soft' | 'surprised';
+
+export type SafiyaProps = {
+	t: number; // секунд (жыпылықтау, тыныс үшін)
+	mouth?: number; // 0..1 ауыз ашылуы
+	headTilt?: number; // градус
+	headTurn?: number; // -1..1 басты бұру (көз бен беттің ығысуы)
+	look?: number; // -1..1 көз қарашығы
+	expr?: Expr;
+	right?: ArmPose; // кейіпкердің оң қолы (экранның сол жағы)
+	left?: ArmPose; // кейіпкердің сол қолы (экранның оң жағы)
+	showLegs?: boolean;
+	blinkSeed?: number;
+	part?: 'all' | 'noArms' | 'armsOnly';
+};
+
+const UA = 165; // иық→шынтақ
+const FA = 150; // шынтақ→білезік
+
+const Hand: React.FC<{side: 1 | -1; open?: boolean; hold?: ArmPose['hold']}> = ({side, open, hold}) => {
+	// side: 1 = кейіпкердің оң қолы (экранда сол жақта). Бас бармақ дененің ортасына қарайды.
+	const s = side === 1 ? 1 : -1; // бас бармақ бағыты: оң қолда +x
+	return (
+		<g>
+			{hold ? (
+				<g transform={`rotate(${s * -8})`}>
+					{/* қасық: сабы алақан арқылы өтеді */}
+					<rect x={-5} y={-28} width={10} height={88} rx={5} fill="#C9CED6" stroke={C.line} strokeWidth={3} />
+					<ellipse cx={0} cy={72} rx={17} ry={24} fill="#DCE1E8" stroke={C.line} strokeWidth={3} />
+					<ellipse cx={-4} cy={66} rx={5} ry={9} fill="#FFFFFF" opacity={0.8} />
+					{hold === 'spoonFood' ? <ellipse cx={0} cy={74} rx={12} ry={12} fill="#F2D08A" stroke={C.goldDeep} strokeWidth={2} /> : null}
+				</g>
+			) : null}
+			<path
+				d={
+					open
+						? `M ${-17} -4 C -24 14 -22 36 -12 50 C -4 60 8 60 15 50 C 22 38 22 16 17 -4 Z`
+						: `M ${-18} -4 C -24 12 -22 30 -12 40 C -4 48 8 48 15 40 C 22 30 22 12 17 -4 Z`
+				}
+				fill={C.skin}
+				stroke={C.line}
+				strokeWidth={3}
+			/>
+			{/* саусақ сызықтары */}
+			{open ? (
+				<g stroke={C.skinShade} strokeWidth={2.5} strokeLinecap="round">
+					<line x1={-8} y1={36} x2={-8} y2={52} />
+					<line x1={0} y1={38} x2={0} y2={55} />
+					<line x1={8} y1={36} x2={8} y2={51} />
+				</g>
+			) : (
+				<g stroke={C.skinShade} strokeWidth={2.5} strokeLinecap="round">
+					<line x1={-9} y1={30} x2={9} y2={30} />
+				</g>
+			)}
+			{/* бас бармақ */}
+			<path
+				d={`M ${s * 12} 6 C ${s * 26} 10 ${s * 30} 22 ${s * 24} 30 C ${s * 20} 34 ${s * 14} 28 ${s * 12} 22`}
+				fill={C.skin}
+				stroke={C.line}
+				strokeWidth={3}
+				strokeLinejoin="round"
+			/>
+		</g>
+	);
+};
+
+const Arm: React.FC<{side: 1 | -1; pose: ArmPose}> = ({side, pose}) => {
+	const x = side === 1 ? -70 : 70;
+	return (
+		<g transform={`translate(${x} 30) rotate(${pose.sh})`}>
+			<g transform={`translate(0 ${UA}) rotate(${pose.el})`}>
+				{/* білек: кеңейетін жең */}
+				<path d={`M -26 -20 L -44 ${FA - 6} L 44 ${FA - 6} L 26 -20 Z`} fill={C.dress} stroke={C.line} strokeWidth={3.5} strokeLinejoin="round" />
+				<path d={`M -42 ${FA - 44} L 42 ${FA - 44} L 44 ${FA - 6} L -44 ${FA - 6} Z`} fill={C.dressShade} stroke={C.line} strokeWidth={3} />
+				<line x1={-43} y1={FA - 14} x2={43} y2={FA - 14} stroke={C.gold} strokeWidth={6} />
+				<g transform={`translate(0 ${FA - 32}) scale(0.42)`}>
+					<Motif color={C.gold} />
+				</g>
+				<g transform={`translate(0 ${FA - 8}) rotate(${pose.wr ?? 0})`}>
+					<Hand side={side} open={pose.open} hold={pose.hold} />
+				</g>
+			</g>
+			{/* иық + жоғарғы жең (шынтақты жабады) */}
+			<path d={`M -28 -16 C -30 40 -30 110 -27 ${UA + 4} A 27 27 0 0 0 27 ${UA + 4} C 29 110 29 40 26 -16 Z`} fill={C.dress} />
+			<path d={`M -28 -16 C -30 40 -30 110 -27 ${UA + 4}`} fill="none" stroke={C.line} strokeWidth={3.5} />
+			<path d={`M 26 -16 C 29 40 29 110 27 ${UA + 4}`} fill="none" stroke={C.line} strokeWidth={3.5} />
+			<path d={`M ${side === 1 ? -18 : 16} 0 C ${side === 1 ? -20 : 18} 60 ${side === 1 ? -18 : 18} 120 ${side === 1 ? -16 : 16} ${UA}`} stroke={C.dressShade} strokeWidth={9} fill="none" opacity={0.6} />
+		</g>
+	);
+};
+
+// Қазақы ою: қошқар мүйіз мотиві (ортасы 0,0)
+export const Motif: React.FC<{color: string; sw?: number}> = ({color, sw = 7}) => (
+	<g fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
+		<path d="M0 22 L0 -20" />
+		<path d="M0 6 C -8 -14 -36 -18 -42 0 C -46 14 -30 22 -22 12 C -17 6 -22 0 -27 3" />
+		<path d="M0 6 C 8 -14 36 -18 42 0 C 46 14 30 22 22 12 C 17 6 22 0 27 3" />
+		<path d="M0 -20 L -8 -30 L 0 -40 L 8 -30 Z" />
+		<path d="M-14 26 C -6 20 6 20 14 26" />
+	</g>
+);
+
+const blinkAmount = (t: number, seed: number) => {
+	// табиғи жыпылықтау: 2.6–4 с сайын, 0.14 с
+	const period = 3.1 + (seed % 7) * 0.13;
+	const ph = (t + seed * 0.71) % period;
+	if (ph < 0.14) return Math.sin((ph / 0.14) * Math.PI);
+	return 0;
+};
+
+const Eye: React.FC<{x: number; blink: number; look: number; expr: Expr; side: 1 | -1}> = ({x, blink, look, expr, side}) => {
+	if (expr === 'happy') {
+		return (
+			<g transform={`translate(${x} -112)`}>
+				<path d="M -15 4 C -8 -8 8 -8 15 4" fill="none" stroke={C.line} strokeWidth={4.5} strokeLinecap="round" />
+				<path d={`M ${side === 1 ? -15 : 15} 2 L ${side === 1 ? -22 : 22} -2`} stroke={C.line} strokeWidth={3.5} strokeLinecap="round" />
+			</g>
+		);
+	}
+	const open = Math.max(0.06, 1 - blink);
+	const big = expr === 'surprised' ? 1.35 : 1.22;
+	return (
+		<g transform={`translate(${x} -110)`}>
+			<g transform={`scale(${big} ${open * big})`}>
+				<path d="M -17 0 C -12 -13 12 -13 17 0 C 12 11 -12 11 -17 0 Z" fill="#FFFFFF" stroke={C.line} strokeWidth={2.5} />
+				<circle cx={look * 5} cy={0} r={10.5} fill={C.iris} />
+				<circle cx={look * 5} cy={0} r={5.5} fill="#24140B" />
+				<circle cx={look * 5 + 3.5} cy={-4} r={3} fill="#FFFFFF" />
+			</g>
+			{/* жоғарғы қабақ сызығы мен кірпік */}
+			<path
+				d={`M -18 ${-1 + blink * 2} C -12 ${-14 + blink * 14} 12 ${-14 + blink * 14} 18 ${-1 + blink * 2}`}
+				fill="none"
+				stroke={C.line}
+				strokeWidth={4.5}
+				strokeLinecap="round"
+			/>
+			<path d={`M ${side === 1 ? -17 : 17} -2 L ${side === 1 ? -25 : 25} -7`} stroke={C.line} strokeWidth={4} strokeLinecap="round" />
+		</g>
+	);
+};
+
+const Mouth: React.FC<{open: number; expr: Expr}> = ({open, expr}) => {
+	const o = Math.min(1, Math.max(0, open));
+	if (o < 0.08) {
+		if (expr === 'calm') return <path d="M -12 -66 C -5 -63 5 -63 12 -66" fill="none" stroke={C.lip} strokeWidth={4} strokeLinecap="round" />;
+		if (expr === 'surprised') return <ellipse cx={0} cy={-64} rx={7} ry={8} fill={C.mouth} stroke={C.line} strokeWidth={2.5} />;
+		return (
+			<g>
+				<path d={`M -17 -68 C -8 ${expr === 'happy' ? -54 : -58} 8 ${expr === 'happy' ? -54 : -58} 17 -68`} fill={expr === 'happy' ? C.mouth : 'none'} stroke={C.lip} strokeWidth={4} strokeLinecap="round" />
+			</g>
+		);
+	}
+	const h = 4 + o * 15;
+	const w = 13 - o * 2;
+	return (
+		<g transform="translate(0 -64)">
+			<path d={`M ${-w} -2 C ${-w} ${h} ${w} ${h} ${w} -2 C ${w * 0.5} -5 ${-w * 0.5} -5 ${-w} -2 Z`} fill={C.mouth} stroke={C.line} strokeWidth={2.5} strokeLinejoin="round" />
+			<path d={`M ${-w * 0.55} ${h * 0.65} C 0 ${h * 0.35} 0 ${h * 0.35} ${w * 0.55} ${h * 0.65}`} fill="#D9817B" opacity={o > 0.3 ? 1 : 0} />
+			<path d={`M ${-w + 2} -2.5 L ${w - 2} -2.5`} stroke="#FFFFFF" strokeWidth={3} opacity={o > 0.4 ? 0.9 : 0} />
+		</g>
+	);
+};
+
+const Head: React.FC<{t: number; mouth: number; tilt: number; turn: number; look: number; expr: Expr; seed: number}> = ({t, mouth, tilt, turn, look, expr, seed}) => {
+	const blink = blinkAmount(t, seed);
+	const fx = turn * 8; // беттің ығысуы
+	const browLift = expr === 'surprised' ? -6 : expr === 'calm' ? 1 : 0;
+	return (
+		<g transform={`rotate(${tilt} 0 -40) translate(0 4) scale(1.3)`}>
+			{/* хиджабтың артқы бөлігі */}
+			<path d="M -98 -120 C -104 -215 104 -215 98 -120 C 100 -60 92 -20 70 10 Q 0 34 -74 14 C -94 -20 -100 -60 -98 -120 Z" fill={C.hijab} stroke={C.line} strokeWidth={4} />
+			{/* бет */}
+			<g transform={`translate(${fx} 0)`}>
+				<path d="M -66 -128 C -68 -188 68 -188 66 -128 C 66 -86 44 -46 0 -40 C -44 -46 -66 -86 -66 -128 Z" fill={C.skin} stroke={C.line} strokeWidth={3.5} />
+				{/* бет ұшы, ұяң қызару */}
+				<ellipse cx={-42} cy={-84} rx={13} ry={7} fill="#EFA48B" opacity={0.45} />
+				<ellipse cx={42} cy={-84} rx={13} ry={7} fill="#EFA48B" opacity={0.45} />
+				{/* қас */}
+				<path d={`M -46 ${-140 + browLift} C -36 ${-148 + browLift} -22 ${-148 + browLift} -12 ${-142 + browLift}`} fill="none" stroke="#5B3A24" strokeWidth={5} strokeLinecap="round" />
+				<path d={`M 46 ${-140 + browLift} C 36 ${-148 + browLift} 22 ${-148 + browLift} 12 ${-142 + browLift}`} fill="none" stroke="#5B3A24" strokeWidth={5} strokeLinecap="round" />
+				<Eye x={-29} blink={blink} look={look} expr={expr} side={1} />
+				<Eye x={29} blink={blink} look={look} expr={expr} side={-1} />
+				{/* мұрын */}
+				<path d="M -3 -96 C -6 -88 -2 -84 5 -86" fill="none" stroke={C.skinShade} strokeWidth={3.5} strokeLinecap="round" />
+				<Mouth open={mouth} expr={expr} />
+			</g>
+			{/* маңдайдағы хиджаб жиегі */}
+			<path d="M -70 -124 C -72 -205 72 -205 70 -124 C 60 -160 30 -176 0 -176 C -30 -176 -60 -160 -70 -124 Z" fill={C.hijab} stroke={C.line} strokeWidth={3.5} />
+			<path d="M -52 -150 C -30 -170 30 -170 52 -150" fill="none" stroke={C.hijabShade} strokeWidth={4} />
+			{/* иек астындағы орам */}
+			<path d="M -68 -112 C -64 -60 -40 -32 0 -28 C 40 -32 64 -60 68 -112 C 84 -60 74 -6 44 14 L -44 14 C -74 -6 -84 -60 -68 -112 Z" fill={C.hijab} />
+			<path d="M -66 -100 C -60 -58 -38 -32 0 -28 C 38 -32 60 -58 66 -100" fill="none" stroke={C.line} strokeWidth={3.5} />
+			<path d="M -56 -60 C -40 -36 40 -36 56 -60" fill="none" stroke={C.hijabShade} strokeWidth={4} />
+		</g>
+	);
+};
+
+export const Safiya: React.FC<SafiyaProps> = ({
+	t,
+	mouth = 0,
+	headTilt = 0,
+	headTurn = 0,
+	look = 0,
+	expr = 'smile',
+	right = {sh: 8, el: -4},
+	left = {sh: -8, el: 4},
+	showLegs = true,
+	blinkSeed = 3,
+	part = 'all',
+}) => {
+	const breath = Math.sin(t * 2.1) * 0.008; // тыныс алу
+	return (
+		<g>
+			{/* дене (көйлек) */}
+			{part !== 'armsOnly' ? <g transform={`translate(0 ${-breath * 300}) scale(${1 + breath * 0.6} ${1 + breath})`}>
+				{showLegs ? (
+					<g>
+						<ellipse cx={-48} cy={790} rx={38} ry={18} fill={C.shoe} stroke={C.line} strokeWidth={3.5} />
+						<ellipse cx={48} cy={790} rx={38} ry={18} fill={C.shoe} stroke={C.line} strokeWidth={3.5} />
+					</g>
+				) : null}
+				<path d="M -78 18 C -110 200 -175 520 -200 780 L 200 780 C 175 520 110 200 78 18 C 40 4 -40 4 -78 18 Z" fill={C.dress} stroke={C.line} strokeWidth={4} strokeLinejoin="round" />
+				<path d="M -60 120 C -100 330 -150 560 -160 778 L -100 778 C -90 560 -70 330 -50 150 Z" fill={C.dressShade} opacity={0.55} />
+				<path d="M 40 260 C 60 450 90 620 110 778 L 150 778 C 130 600 90 420 50 250 Z" fill={C.dressShade} opacity={0.45} />
+				{/* етек: алтын ою жолағы */}
+				<path d="M -193 735 L 193 735" stroke={C.gold} strokeWidth={5} />
+				<path d="M -199 765 L 199 765" stroke={C.gold} strokeWidth={6} />
+				{[-130, -45, 45, 130].map((x) => (
+					<g key={x} transform={`translate(${x} 700) scale(0.62)`}>
+						<Motif color={C.gold} sw={8} />
+					</g>
+				))}
+			</g> : null}
+			{/* қолдар */}
+			{part !== 'noArms' ? <Arm side={1} pose={right} /> : null}
+			{part !== 'noArms' ? <Arm side={-1} pose={left} /> : null}
+			{/* хиджабтың иыққа түскен ұшы (кейіпкердің сол иығы) */}
+			<path d="M 30 0 C 90 -6 128 30 124 120 C 120 190 96 250 74 270 C 64 230 60 200 40 160 C 20 120 -20 90 -60 60 C -30 30 0 10 30 0 Z" fill={C.hijab} stroke={C.line} strokeWidth={3.5} strokeLinejoin="round" />
+			<path d="M 60 40 C 90 80 98 150 84 220" fill="none" stroke={C.hijabShade} strokeWidth={5} />
+			<path d="M -30 58 C 10 70 50 110 60 170" fill="none" stroke={C.hijabShade} strokeWidth={5} />
+			{part !== 'armsOnly' ? <Head t={t} mouth={mouth} tilt={headTilt} turn={headTurn} look={look} expr={expr} seed={blinkSeed} /> : null}
+		</g>
+	);
+};
