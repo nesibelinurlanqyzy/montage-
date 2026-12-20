@@ -151,7 +151,7 @@ const Eye: React.FC<{x: number; blink: number; look: number; expr: Expr; side: 1
 		);
 	}
 	const open = Math.max(0.06, 1 - blink);
-	const big = expr === 'surprised' ? 1.35 : 1.22;
+	const big = expr === 'surprised' ? 1.5 : 1.38;
 	return (
 		<g transform={`translate(${x} -110)`}>
 			<g transform={`scale(${big} ${open * big})`}>
@@ -200,7 +200,7 @@ const Head: React.FC<{t: number; mouth: number; tilt: number; turn: number; look
 	const fx = turn * 8; // беттің ығысуы
 	const browLift = expr === 'surprised' ? -6 : expr === 'calm' ? 1 : 0;
 	return (
-		<g transform={`rotate(${tilt} 0 -40) translate(0 4) scale(1.3)`}>
+		<g transform={`rotate(${tilt} 0 -40) translate(0 2) scale(1.06)`}>
 			{/* хиджаб: басты жұқа әрі дөңгелек орап тұрады */}
 			<path d="M 0 -214 C 56 -214 90 -178 90 -124 C 90 -84 84 -54 72 -30 C 64 -14 50 -4 40 2 L -40 2 C -56 -2 -70 -12 -76 -26 C -86 -50 -90 -84 -90 -124 C -90 -178 -56 -214 0 -214 Z" fill={C.hijab} stroke={C.line} strokeWidth={3.5} />
 			<path d="M -80 -150 C -86 -110 -84 -70 -70 -40" fill="none" stroke={C.hijabShade} strokeWidth={4} strokeLinecap="round" />
@@ -275,7 +275,7 @@ export const Safiya: React.FC<SafiyaProps> = ({
 			{part !== 'armsOnly' ? <Head t={t} mouth={mouth} tilt={headTilt} turn={headTurn} look={look} expr={expr} seed={blinkSeed} /> : null}
 			{/* иек астынан орап, оң иықтан белге дейін түсетін ұзын ұшы (бастың алдында) */}
 			{part !== 'armsOnly' ? (
-				<g>
+				<g transform="translate(0 -6) scale(0.88)">
 					<path d="M -104 -72 C -70 -40 -30 -30 0 -34 C 40 -38 80 -62 102 -62 C 150 -44 172 30 166 110 C 162 165 138 196 108 208 C 94 214 86 204 84 196 C 78 155 58 118 28 86 C 0 62 -50 36 -96 20 C -112 0 -116 -40 -104 -72 Z" fill={C.hijab} stroke={C.line} strokeWidth={3.5} strokeLinejoin="round" />
 					<path d="M -80 -30 C -40 -10 20 -10 80 -36" fill="none" stroke={C.hijabShade} strokeWidth={5} strokeLinecap="round" />
 					<path d="M -60 8 C -10 26 50 10 110 -20" fill="none" stroke={C.hijabShade} strokeWidth={4} strokeLinecap="round" />
