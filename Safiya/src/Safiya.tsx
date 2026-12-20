@@ -202,7 +202,9 @@ const Head: React.FC<{t: number; mouth: number; tilt: number; turn: number; look
 	return (
 		<g transform={`rotate(${tilt} 0 -40) translate(0 4) scale(1.3)`}>
 			{/* хиджабтың артқы бөлігі */}
-			<path d="M -98 -120 C -104 -215 104 -215 98 -120 C 100 -60 92 -20 70 10 Q 0 34 -74 14 C -94 -20 -100 -60 -98 -120 Z" fill={C.hijab} stroke={C.line} strokeWidth={4} />
+			<path d="M 0 -212 C 66 -212 106 -170 106 -116 C 106 -66 98 -26 78 10 C 60 34 -60 34 -78 10 C -98 -26 -106 -66 -106 -116 C -106 -170 -66 -212 0 -212 Z" fill={C.hijab} stroke={C.line} strokeWidth={4} />
+			<path d="M -88 -150 C -96 -100 -92 -40 -70 0" fill="none" stroke={C.hijabShade} strokeWidth={5} strokeLinecap="round" />
+			<path d="M 88 -150 C 96 -100 92 -40 70 0" fill="none" stroke={C.hijabShade} strokeWidth={5} strokeLinecap="round" />
 			{/* бет */}
 			<g transform={`translate(${fx} 0)`}>
 				<path d="M -66 -128 C -68 -188 68 -188 66 -128 C 66 -86 44 -46 0 -40 C -44 -46 -66 -86 -66 -128 Z" fill={C.skin} stroke={C.line} strokeWidth={3.5} />
@@ -222,7 +224,7 @@ const Head: React.FC<{t: number; mouth: number; tilt: number; turn: number; look
 			<path d="M -70 -124 C -72 -205 72 -205 70 -124 C 60 -160 30 -176 0 -176 C -30 -176 -60 -160 -70 -124 Z" fill={C.hijab} stroke={C.line} strokeWidth={3.5} />
 			<path d="M -52 -150 C -30 -170 30 -170 52 -150" fill="none" stroke={C.hijabShade} strokeWidth={4} />
 			{/* иек астындағы орам */}
-			<path d="M -68 -112 C -64 -60 -40 -32 0 -28 C 40 -32 64 -60 68 -112 C 84 -60 74 -6 44 14 L -44 14 C -74 -6 -84 -60 -68 -112 Z" fill={C.hijab} />
+			<path d="M -68 -112 C -64 -60 -40 -32 0 -28 C 40 -32 64 -60 68 -112 C 84 -60 74 -6 44 14 Q 0 30 -44 14 C -74 -6 -84 -60 -68 -112 Z" fill={C.hijab} />
 			<path d="M -66 -100 C -60 -58 -38 -32 0 -28 C 38 -32 60 -58 66 -100" fill="none" stroke={C.line} strokeWidth={3.5} />
 			<path d="M -56 -60 C -40 -36 40 -36 56 -60" fill="none" stroke={C.hijabShade} strokeWidth={4} />
 		</g>
@@ -269,7 +271,7 @@ export const Safiya: React.FC<SafiyaProps> = ({
 			{part !== 'noArms' ? <Arm side={1} pose={right} /> : null}
 			{part !== 'noArms' ? <Arm side={-1} pose={left} /> : null}
 			{/* хиджабтың иыққа түскен ұшы (кейіпкердің сол иығы) */}
-			<path d="M 30 0 C 90 -6 128 30 124 120 C 120 190 96 250 74 270 C 64 230 60 200 40 160 C 20 120 -20 90 -60 60 C -30 30 0 10 30 0 Z" fill={C.hijab} stroke={C.line} strokeWidth={3.5} strokeLinejoin="round" />
+			<path d="M -50 8 C 0 -12 92 -14 122 40 C 142 92 132 182 102 252 C 94 270 80 272 72 258 C 60 204 40 162 10 122 C -15 90 -45 62 -70 42 C -80 32 -72 14 -50 8 Z" fill={C.hijab} stroke={C.line} strokeWidth={3.5} strokeLinejoin="round" />
 			<path d="M 60 40 C 90 80 98 150 84 220" fill="none" stroke={C.hijabShade} strokeWidth={5} />
 			<path d="M -30 58 C 10 70 50 110 60 170" fill="none" stroke={C.hijabShade} strokeWidth={5} />
 			{part !== 'armsOnly' ? <Head t={t} mouth={mouth} tilt={headTilt} turn={headTurn} look={look} expr={expr} seed={blinkSeed} /> : null}
