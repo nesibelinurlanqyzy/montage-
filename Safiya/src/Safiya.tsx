@@ -16,7 +16,7 @@ export const C = {
 	dressDeep: '#3E654F',
 	gold: '#E2B44C',
 	goldDeep: '#B9892A',
-	iris: '#5A3720',
+	iris: '#7A4A28',
 	lip: '#C9776A',
 	mouth: '#7A2E2A',
 	shoe: '#F1E2C2',
@@ -151,13 +151,13 @@ const Eye: React.FC<{x: number; blink: number; look: number; expr: Expr; side: 1
 		);
 	}
 	const open = Math.max(0.06, 1 - blink);
-	const big = expr === 'surprised' ? 1.5 : 1.38;
+	const big = expr === 'surprised' ? 1.45 : 1.32;
 	return (
 		<g transform={`translate(${x} -110)`}>
 			<g transform={`scale(${big} ${open * big})`}>
 				<path d="M -17 0 C -12 -13 12 -13 17 0 C 12 11 -12 11 -17 0 Z" fill="#FFFFFF" stroke={C.line} strokeWidth={2.5} />
-				<circle cx={look * 5} cy={0} r={10.5} fill={C.iris} />
-				<circle cx={look * 5} cy={0} r={5.5} fill="#24140B" />
+				<circle cx={look * 5} cy={0} r={9} fill={C.iris} />
+				<circle cx={look * 5} cy={0} r={4.5} fill="#24140B" />
 				<circle cx={look * 5 + 3.5} cy={-4} r={3} fill="#FFFFFF" />
 			</g>
 			{/* жоғарғы қабақ сызығы мен кірпік */}
