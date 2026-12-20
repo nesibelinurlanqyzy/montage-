@@ -18,6 +18,13 @@ const mixPose = (a: ArmPose, b: ArmPose, k: number): ArmPose => ({
 	open: k > 0.5 ? b.open : a.open,
 	hold: k > 0.5 ? b.hold : a.hold,
 });
+// Кейіпкер: кішкентай қыз нұсқасы, сахнада сәл үлкейтілген
+const Hero: React.FC<React.ComponentProps<typeof Safiya>> = (p) => (
+	<g transform="scale(1.15)">
+		<Safiya {...p} kid />
+	</g>
+);
+
 const REST_R: ArmPose = {sh: 8, el: -4};
 const REST_L: ArmPose = {sh: -8, el: 4};
 
@@ -64,7 +71,7 @@ export const Intro: React.FC<{c: SceneCtx}> = ({c}) => {
 				<Cam z={z} cx={540} cy={980}>
 					<BeigeBg t={t} />
 					<g transform={`translate(${x} ${700 + bob}) scale(1)`}>
-						<Safiya t={t} mouth={mouth} headTilt={g * -6} right={mixPose(REST_R, {sh: 32, el: -125, wr: 10, open: true}, g)} left={REST_L} expr="smile" />
+						<Hero t={t} mouth={mouth} headTilt={g * -6} right={mixPose(REST_R, {sh: 32, el: -125, wr: 10, open: true}, g)} left={REST_L} expr="smile" />
 					</g>
 					<g transform="translate(540 1110)">
 						<Dastarkhan w={860} />
@@ -111,7 +118,7 @@ export const Title: React.FC<{c: SceneCtx}> = ({c}) => {
 						})}
 					</g>
 					<g transform="translate(540 1180) scale(0.82)">
-						<Safiya t={t} mouth={mouth} right={{sh: 30, el: -60 + wave * 0.4, open: true}} left={{sh: -30, el: 60 - wave * 0.4, open: true}} expr="smile" />
+						<Hero t={t} mouth={mouth} right={{sh: 30, el: -60 + wave * 0.4, open: true}} left={{sh: -30, el: 60 - wave * 0.4, open: true}} expr="smile" />
 					</g>
 				</Cam>
 			</Svg>
@@ -166,7 +173,7 @@ export const S1: React.FC<{c: SceneCtx}> = ({c}) => {
 					<g transform="translate(140 345) scale(0.6)"><Cup /></g>
 					<rect x={220} y={318} width={50} height={62} rx={10} fill="#F4C96B" stroke={C.line} strokeWidth={4} />
 					<g transform={`translate(540 ${S})`}>
-						<Safiya t={t} mouth={mouth} part="noArms" look={wash * 0.2} headTilt={wash * 4} expr="smile" />
+						<Hero t={t} mouth={mouth} part="noArms" look={wash * 0.2} headTilt={wash * 4} expr="smile" />
 					</g>
 					{/* кран */}
 					<g transform="translate(540 1040)">
@@ -189,7 +196,7 @@ export const S1: React.FC<{c: SceneCtx}> = ({c}) => {
 						<g><rect x={-46} y={-22} width={92} height={44} rx={20} fill="#F7B6C8" stroke={C.line} strokeWidth={4} /><ellipse cx={-14} cy={-8} rx={18} ry={6} fill="#FFF" opacity={0.6} /></g>
 					</PopIn>
 					<g transform={`translate(540 ${S})`}>
-						<Safiya t={t} part="armsOnly" right={R} left={L} />
+						<Hero t={t} part="armsOnly" right={R} left={L} />
 					</g>
 					{/* су ағыны */}
 					{water > 0 ? (
@@ -226,9 +233,11 @@ export const S1: React.FC<{c: SceneCtx}> = ({c}) => {
 					<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFF" /><stop offset="1" stopColor="#BFE3F2" /></linearGradient>
 				</defs>
 			</Svg>
-			<Badge t={t} n={1} label="ТАЗАЛЫҚ" />
-			<Chip t={t} at={0.5} text="Гигиеналық әдеп" top={300} />
-			<BigText t={t} at={tw} text="ҚОЛЫҢЫЗДЫ ЖУЫҢЫЗ" top={430} size={92} />
+			<div style={{position: 'absolute', inset: 0, opacity: 1 - zK}}>
+				<Badge t={t} n={1} label="ТАЗАЛЫҚ" />
+				<Chip t={t} at={0.5} text="Гигиеналық әдеп" top={300} />
+			</div>
+			<BigText t={t} at={tw} text="ҚОЛЫҢЫЗДЫ ЖУЫҢЫЗ" top={1160} size={72} />
 		</AbsoluteFill>
 	);
 };
@@ -267,7 +276,7 @@ export const S2: React.FC<{c: SceneCtx}> = ({c}) => {
 						t={t}
 						char={
 							<g transform={`translate(540 ${lerp(720, 810, Math.min(1, sit))})`}>
-								<Safiya t={t} mouth={mouth} right={R} left={L} expr={pray > 0.5 ? 'soft' : 'smile'} headTilt={pray * -3} />
+								<Hero t={t} mouth={mouth} right={R} left={L} expr={pray > 0.5 ? 'soft' : 'smile'} headTilt={pray * -3} />
 							</g>
 						}
 					>
@@ -312,7 +321,7 @@ export const S3: React.FC<{c: SceneCtx}> = ({c}) => {
 						t={t}
 						char={
 							<g transform="translate(540 810)">
-								<Safiya t={t} mouth={mouth} right={R} left={REST_L} look={-0.5 * take} headTilt={-4 * take} headTurn={-0.3 * take} />
+								<Hero t={t} mouth={mouth} right={R} left={REST_L} look={-0.5 * take} headTilt={-4 * take} headTurn={-0.3 * take} />
 							</g>
 						}
 					>
@@ -380,10 +389,9 @@ export const S4: React.FC<{c: SceneCtx}> = ({c}) => {
 					</g>
 					{/* Сафияның қолы */}
 					<g transform={`translate(${hx} ${hy})`}>
-						<path d="M -60 40 L -48 760 L 48 760 L 60 40 Z" fill={C.dress} stroke={C.line} strokeWidth={5} />
-						<rect x={-62} y={30} width={124} height={50} fill={C.dressShade} stroke={C.line} strokeWidth={4} />
-						<line x1={-62} x2={62} y1={40} y2={40} stroke={C.gold} strokeWidth={7} />
-						<g transform="translate(0 58) scale(0.5)"><Motif color={C.gold} /></g>
+						<path d="M -56 40 L -52 760 L 52 760 L 56 40 Z" fill={C.dress} stroke={C.line} strokeWidth={5} />
+						<rect x={-62} y={30} width={124} height={50} rx={10} fill={C.dressShade} stroke={C.line} strokeWidth={4} />
+						{[-44, -28, -12, 4, 20, 36].map((x) => <line key={x} x1={x + 4} x2={x + 4} y1={36} y2={74} stroke={C.dressDeep} strokeWidth={4} />)}
 						<path d="M -34 34 C -44 -10 -30 -58 0 -64 C 30 -58 44 -10 34 34 Z" fill={C.skin} stroke={C.line} strokeWidth={4.5} />
 						<path d="M -34 0 C -54 -6 -58 -26 -46 -34" fill={C.skin} stroke={C.line} strokeWidth={4.5} />
 						{grabbed ? <ellipse cx={0} cy={-56} rx={40} ry={30} fill="#9B5A3A" stroke={C.line} strokeWidth={4} /> : null}
@@ -423,7 +431,7 @@ export const S5: React.FC<{c: SceneCtx}> = ({c}) => {
 				<Cam z={1} cx={540} cy={960}>
 					<BeigeBg t={t} />
 					<g transform={`translate(540 ${charY}) scale(${charS})`}>
-						<Safiya t={t} mouth={mouth} expr={t < 1.4 ? 'calm' : 'smile'} look={look * 0.3} headTilt={look * 5} right={REST_R} left={L} />
+						<Hero t={t} mouth={mouth} expr={t < 1.4 ? 'calm' : 'smile'} look={look * 0.3} headTilt={look * 5} right={REST_R} left={L} />
 					</g>
 					<g transform={`translate(540 ${tY})`}>
 						<Dastarkhan w={880} />
@@ -517,7 +525,7 @@ export const S6: React.FC<{c: SceneCtx}> = ({c}) => {
 				<rect x={0} y={1080} width={W} height={840} fill="#F4E8D3" />
 				<OrnamentBand y={1110} opacity={0.4} scale={0.5} />
 				<g transform="translate(540 1290) scale(0.72)">
-					<Safiya t={t} mouth={mouth} right={REST_R} left={L} look={point * 0.6} headTurn={point * 0.5} />
+					<Hero t={t} mouth={mouth} right={REST_R} left={L} look={point * 0.6} headTurn={point * 0.5} />
 				</g>
 			</Svg>
 			<Badge t={t} n={6} label="ЫСЫРАП ЕТПЕУ" />
@@ -556,7 +564,7 @@ export const S7: React.FC<{c: SceneCtx}> = ({c}) => {
 						t={t}
 						char={
 							<g transform="translate(540 810)">
-								<Safiya t={t} mouth={mouth} right={R2} left={L2} expr={thank > 0.5 ? 'happy' : 'smile'} headTilt={thank * 5} />
+								<Hero t={t} mouth={mouth} right={R2} left={L2} expr={thank > 0.5 ? 'happy' : 'smile'} headTilt={thank * 5} />
 							</g>
 						}
 					>
@@ -596,7 +604,7 @@ export const Outro: React.FC<{c: SceneCtx}> = ({c}) => {
 					<BeigeBg t={t} />
 					<OrnamentBand y={1500} opacity={0.35} scale={0.8} shift={-t * 20} />
 					<g transform="translate(540 760)">
-						<Safiya t={t} mouth={mouth} right={R} left={REST_L} expr="smile" headTilt={-3 * hand} />
+						<Hero t={t} mouth={mouth} right={R} left={REST_L} expr="smile" headTilt={-3 * hand} />
 					</g>
 				</Cam>
 			</Svg>
@@ -650,7 +658,7 @@ export const Final: React.FC<{c: SceneCtx}> = ({c}) => {
 					);
 				})}
 				<g transform="translate(540 1160) scale(0.74)">
-					<Safiya t={t} mouth={mouth} expr="smile" right={mixPose(REST_R, {sh: 40, el: -70, open: true}, ramp(t, tq - 0.4, tq))} left={mixPose(REST_L, {sh: -40, el: 70, open: true}, ramp(t, tq - 0.4, tq))} />
+					<Hero t={t} mouth={mouth} expr="smile" right={mixPose(REST_R, {sh: 40, el: -70, open: true}, ramp(t, tq - 0.4, tq))} left={mixPose(REST_L, {sh: -40, el: 70, open: true}, ramp(t, tq - 0.4, tq))} />
 				</g>
 				{comment > 0.01 ? (
 					<g transform={`translate(190 1080) scale(${comment})`}>

@@ -3,12 +3,18 @@ import {AbsoluteFill} from 'remotion';
 import {Safiya, C} from './Safiya';
 import {BeigeBg, Plate, Bread, Cup, Dastarkhan, FONT} from './lib';
 
+const Hero: React.FC<React.ComponentProps<typeof Safiya>> = (p) => (
+	<g transform="scale(1.15)">
+		<Safiya {...p} kid />
+	</g>
+);
+
 export const Cover: React.FC = () => (
 	<AbsoluteFill>
 		<svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{position: 'absolute'}}>
 			<BeigeBg t={0} warm={1} />
 			<circle cx={540} cy={1000} r={420} fill="#FFE6A0" opacity={0.45} />
-			<g transform="translate(540 900)"><Safiya t={0.5} right={{sh: 30, el: -60, open: true}} left={{sh: -30, el: 60, open: true}} expr="smile" /></g>
+			<g transform="translate(540 900)"><Hero t={0.5} right={{sh: 30, el: -60, open: true}} left={{sh: -30, el: 60, open: true}} expr="smile" /></g>
 			<g transform="translate(540 1220)"><Dastarkhan w={880} /></g>
 			<g transform="translate(540 1290)"><Plate food="plov" r={130} /></g>
 			<g transform="translate(270 1285)"><Bread /></g>
