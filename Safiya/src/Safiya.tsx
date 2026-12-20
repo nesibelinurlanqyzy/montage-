@@ -98,11 +98,20 @@ const Hand: React.FC<{side: 1 | -1; open?: boolean; hold?: ArmPose['hold']}> = (
 	);
 };
 
-const Arm: React.FC<{side: 1 | -1; pose: ArmPose}> = ({side, pose}) => {
+const Arm: React.FC<{side: 1 | -1; pose: ArmPose; kid?: boolean}> = ({side, pose, kid}) => {
 	const x = side === 1 ? -70 : 70;
 	return (
 		<g transform={`translate(${x} 30) rotate(${pose.sh})`}>
 			<g transform={`translate(0 ${UA}) rotate(${pose.el})`}>
+				{kid ? (
+					<g>
+						{/* жемпір жеңі + тоқыма манжет */}
+						<path d={`M -26 -20 L -27 ${FA - 6} L 27 ${FA - 6} L 26 -20 Z`} fill={C.dress} stroke={C.line} strokeWidth={3.5} strokeLinejoin="round" />
+						<rect x={-27} y={FA - 30} width={54} height={26} rx={6} fill={C.dressShade} stroke={C.line} strokeWidth={3} />
+						{[-16, -8, 0, 8, 16].map((x) => <line key={x} x1={x} x2={x} y1={FA - 26} y2={FA - 8} stroke={C.dressDeep} strokeWidth={2.5} />)}
+					</g>
+				) : (
+					<g>
 				{/* білек: кеңейетін жең */}
 				<path d={`M -26 -20 L -44 ${FA - 6} L 44 ${FA - 6} L 26 -20 Z`} fill={C.dress} stroke={C.line} strokeWidth={3.5} strokeLinejoin="round" />
 				<path d={`M -42 ${FA - 44} L 42 ${FA - 44} L 44 ${FA - 6} L -44 ${FA - 6} Z`} fill={C.dressShade} stroke={C.line} strokeWidth={3} />
@@ -110,6 +119,8 @@ const Arm: React.FC<{side: 1 | -1; pose: ArmPose}> = ({side, pose}) => {
 				<g transform={`translate(0 ${FA - 32}) scale(0.42)`}>
 					<Motif color={C.gold} />
 				</g>
+					</g>
+				)}
 				<g transform={`translate(0 ${FA - 8}) rotate(${pose.wr ?? 0})`}>
 					<Hand side={side} open={pose.open} hold={pose.hold} />
 				</g>
@@ -204,11 +215,11 @@ const Head: React.FC<{t: number; mouth: number; tilt: number; turn: number; look
 	const fx = turn * 8; // беттің ығысуы
 	const browLift = expr === 'surprised' ? -6 : expr === 'calm' ? 1 : 0;
 	return (
-		<g transform={`rotate(${tilt} 0 -40) translate(0 ${kid ? 4 : 2}) scale(${kid ? 1.3 : 1.06})`}>
+		<g transform={`rotate(${tilt} 0 -40) translate(0 ${kid ? 18 : 2}) scale(${kid ? 1.3 : 1.06})`}>
 			{kid ? (
 				<g>
-					{/* шаштың артқы бөлігі */}
-					<path d="M 0 -224 C 72 -224 102 -176 100 -120 C 98 -84 92 -58 82 -40 C 50 -26 -50 -26 -82 -40 C -92 -58 -98 -84 -100 -120 C -102 -176 -72 -224 0 -224 Z" fill={HAIR} stroke={C.line} strokeWidth={3.5} />
+					{/* қысқа шаш: құлақ тұсында бітеді, мойынды жаппайды */}
+					<path d="M 0 -224 C 72 -224 102 -176 100 -128 C 99 -104 92 -90 80 -84 C 60 -78 -60 -78 -80 -84 C -92 -90 -99 -104 -100 -128 C -102 -176 -72 -224 0 -224 Z" fill={HAIR} stroke={C.line} strokeWidth={3.5} />
 				</g>
 			) : null}
 			{!kid ? <g>
@@ -222,8 +233,8 @@ const Head: React.FC<{t: number; mouth: number; tilt: number; turn: number; look
 				<path d={kid ? 'M -70 -128 C -72 -192 72 -192 70 -128 C 70 -82 46 -46 0 -42 C -46 -46 -70 -82 -70 -128 Z' : 'M -66 -128 C -68 -188 68 -188 66 -128 C 66 -86 44 -46 0 -40 C -44 -46 -66 -86 -66 -128 Z'} fill={C.skin} stroke={C.line} strokeWidth={3.5} />
 				{kid ? <g><ellipse cx={-72} cy={-112} rx={10} ry={16} fill={C.skin} stroke={C.line} strokeWidth={3} /><ellipse cx={72} cy={-112} rx={10} ry={16} fill={C.skin} stroke={C.line} strokeWidth={3} /></g> : null}
 				{/* бет ұшы, ұяң қызару */}
-				<ellipse cx={-42} cy={-84} rx={13} ry={7} fill="#EFA48B" opacity={0.45} />
-				<ellipse cx={42} cy={-84} rx={13} ry={7} fill="#EFA48B" opacity={0.45} />
+				<ellipse cx={-42} cy={-84} rx={kid ? 16 : 13} ry={kid ? 9 : 7} fill="#EFA48B" opacity={kid ? 0.6 : 0.45} />
+				<ellipse cx={42} cy={-84} rx={kid ? 16 : 13} ry={kid ? 9 : 7} fill="#EFA48B" opacity={kid ? 0.6 : 0.45} />
 				{/* қас */}
 				<path d={`M -46 ${-140 + browLift} C -36 ${-148 + browLift} -22 ${-148 + browLift} -12 ${-142 + browLift}`} fill="none" stroke="#5B3A24" strokeWidth={5} strokeLinecap="round" />
 				<path d={`M 46 ${-140 + browLift} C 36 ${-148 + browLift} 22 ${-148 + browLift} 12 ${-142 + browLift}`} fill="none" stroke="#5B3A24" strokeWidth={5} strokeLinecap="round" />
@@ -238,8 +249,6 @@ const Head: React.FC<{t: number; mouth: number; tilt: number; turn: number; look
 					{/* кекіл (маңдайдағы шаш) */}
 					<path d="M -74 -118 C -84 -204 84 -204 74 -118 C 66 -146 50 -160 34 -150 C 24 -170 -4 -174 -16 -156 C -34 -170 -62 -158 -74 -118 Z" fill={HAIR} stroke={C.line} strokeWidth={3.5} strokeLinejoin="round" />
 					<path d="M -40 -196 C -10 -206 24 -204 50 -192" fill="none" stroke={HAIR_HI} strokeWidth={6} strokeLinecap="round" />
-					{/* алтын шаш қыстырғыш (ою) */}
-					<g transform="translate(60 -178) rotate(20) scale(0.36)"><circle r={34} fill={C.gold} stroke={C.line} strokeWidth={8} /><Motif color="#FFF4D6" sw={9} /></g>
 				</g>
 			) : (
 				<g>
@@ -274,7 +283,37 @@ export const Safiya: React.FC<SafiyaProps> = ({
 		<g>
 			{kid && part !== 'armsOnly' ? <rect x={-22} y={-70} width={44} height={90} rx={12} fill={C.skin} stroke={C.line} strokeWidth={3.5} /> : null}
 			{/* дене (көйлек) */}
-			{part !== 'armsOnly' ? <g transform={`translate(0 ${-breath * 300}) scale(${(1 + breath * 0.6) * (kid ? 0.8 : 1)} ${(1 + breath) * (kid ? 0.6 : 1)})`}>
+			{kid && part !== 'armsOnly' ? (
+				<g transform={`translate(0 ${-breath * 200}) scale(${1 + breath * 0.6} ${1 + breath})`}>
+					{/* шалбар */}
+					{[-1, 1].map((sd) => (
+						<g key={sd}>
+							<path d={`M ${sd * 70} 214 L ${sd * 64} 430 L ${sd * 8} 430 L ${sd * 4} 226 Z`} fill="#3F5873" stroke={C.line} strokeWidth={3.5} strokeLinejoin="round" />
+							<path d={`M ${sd * 52} 250 L ${sd * 48} 422`} stroke="#33475E" strokeWidth={6} />
+							<rect x={sd > 0 ? 6 : -66} y={410} width={60} height={20} rx={4} fill="#33475E" stroke={C.line} strokeWidth={3} />
+							{/* ақ кроссовка */}
+							<path d={`M ${sd * 2} 432 C ${sd * 2} 454 ${sd * 30} 462 ${sd * 74} 456 C ${sd * 80} 448 ${sd * 72} 432 ${sd * 60} 430 Z`} fill="#FFFFFF" stroke={C.line} strokeWidth={3.5} strokeLinejoin="round" />
+							<path d={`M ${sd * 4} 450 L ${sd * 74} 450`} stroke={C.gold} strokeWidth={4} />
+						</g>
+					))}
+					{/* жемпір */}
+					<path d="M -64 8 C -72 80 -78 160 -80 236 L 80 236 C 78 160 72 80 64 8 C 30 -2 -30 -2 -64 8 Z" fill={C.dress} stroke={C.line} strokeWidth={4} strokeLinejoin="round" />
+					<path d="M -50 40 C -60 110 -64 170 -64 214 L -40 214 C -40 160 -36 100 -30 50 Z" fill={C.dressShade} opacity={0.5} />
+					{/* кеудедегі алтын ою жолағы */}
+					<rect x={-70} y={86} width={140} height={44} fill={C.dressDeep} />
+					<line x1={-70} x2={70} y1={86} y2={86} stroke={C.gold} strokeWidth={5} />
+					<line x1={-71} x2={71} y1={130} y2={130} stroke={C.gold} strokeWidth={5} />
+					{[-44, 0, 44].map((x) => (
+						<g key={x} transform={`translate(${x} 110) scale(0.4)`}><Motif color={C.gold} sw={9} /></g>
+					))}
+					{/* етек манжеті */}
+					<rect x={-81} y={212} width={162} height={28} rx={8} fill={C.dressShade} stroke={C.line} strokeWidth={3.5} />
+					{Array.from({length: 13}).map((_, i) => <line key={i} x1={-66 + i * 11} x2={-66 + i * 11} y1={217} y2={235} stroke={C.dressDeep} strokeWidth={2.5} />)}
+					{/* жаға */}
+					<path d="M -34 4 C -26 26 26 26 34 4" fill="none" stroke={C.dressShade} strokeWidth={12} strokeLinecap="round" />
+				</g>
+			) : null}
+			{!kid && part !== 'armsOnly' ? <g transform={`translate(0 ${-breath * 300}) scale(${1 + breath * 0.6} ${1 + breath})`}>
 				{showLegs ? (
 					<g>
 						<ellipse cx={-48} cy={790} rx={38} ry={18} fill={C.shoe} stroke={C.line} strokeWidth={3.5} />
@@ -294,10 +333,23 @@ export const Safiya: React.FC<SafiyaProps> = ({
 				))}
 			</g> : null}
 			{/* қолдар */}
-			{kid && part !== 'armsOnly' ? <path d="M -46 8 C -30 30 30 30 46 8" fill="none" stroke={C.gold} strokeWidth={7} strokeLinecap="round" /> : null}
+			{kid && part !== 'armsOnly' ? (
+				<g>
+					{/* екі өрім: құлақтың артынан шығып, мойынды жаппай иықтың сыртымен түседі */}
+					{[-1, 1].map((sd) => (
+						<g key={sd} transform={`rotate(${Math.sin(t * 1.6 + sd) * 2} ${sd * 92} -80)`}>
+							{[0, 1, 2, 3, 4, 5].map((i) => (
+								<ellipse key={i} cx={sd * (94 + i * 1.5)} cy={-74 + i * 28} rx={17 - i} ry={17} fill={HAIR} stroke={C.line} strokeWidth={3} />
+							))}
+							<rect x={sd * 102 - 12} y={80} width={24} height={11} rx={5} fill={C.gold} stroke={C.line} strokeWidth={2.5} />
+							<path d={`M ${sd * 102 - 10} 91 L ${sd * 102} 114 L ${sd * 102 + 10} 91 Z`} fill={HAIR} stroke={C.line} strokeWidth={3} strokeLinejoin="round" />
+						</g>
+					))}
+				</g>
+			) : null}
 			<g transform={kid ? 'scale(0.8)' : undefined}>
-				{part !== 'noArms' ? <Arm side={1} pose={right} /> : null}
-				{part !== 'noArms' ? <Arm side={-1} pose={left} /> : null}
+				{part !== 'noArms' ? <Arm side={1} pose={right} kid={kid} /> : null}
+				{part !== 'noArms' ? <Arm side={-1} pose={left} kid={kid} /> : null}
 			</g>
 			{!kid ? (
 				<g>
@@ -307,20 +359,6 @@ export const Safiya: React.FC<SafiyaProps> = ({
 				</g>
 			) : null}
 			{part !== 'armsOnly' ? <Head t={t} mouth={mouth} tilt={headTilt} turn={headTurn} look={look} expr={expr} seed={blinkSeed} kid={kid} /> : null}
-			{kid && part !== 'armsOnly' ? (
-				<g>
-					{/* екі өрім: иықтан кеудеге түседі, ұшында алтын байлау */}
-					{[-1, 1].map((sd) => (
-						<g key={sd} transform={`rotate(${Math.sin(t * 1.6 + sd) * 2} ${sd * 88} -60)`}>
-							{[0, 1, 2, 3, 4].map((i) => (
-								<ellipse key={i} cx={sd * (88 + i * 2)} cy={-50 + i * 30} rx={20 - i * 1.5} ry={19} fill={HAIR} stroke={C.line} strokeWidth={3} />
-							))}
-							<rect x={sd * 98 - 14} y={88} width={28} height={12} rx={5} fill={C.gold} stroke={C.line} strokeWidth={2.5} />
-							<path d={`M ${sd * 98 - 12} 100 L ${sd * 98} 128 L ${sd * 98 + 12} 100 Z`} fill={HAIR} stroke={C.line} strokeWidth={3} strokeLinejoin="round" />
-						</g>
-					))}
-				</g>
-			) : null}
 			{/* иек астынан орап, оң иықтан белге дейін түсетін ұзын ұшы (бастың алдында) */}
 			{part !== 'armsOnly' && !kid ? (
 				<g transform="translate(0 -6) scale(0.88)">
