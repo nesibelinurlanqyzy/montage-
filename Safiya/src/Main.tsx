@@ -33,7 +33,7 @@ const makeWt = (seg: Seg, start: number) => (needle: string, nth = 0) => {
 	return 0;
 };
 
-const useFonts = () => {
+export const useFonts = () => {
 	const [h] = useState(() => delayRender('fonts'));
 	useEffect(() => {
 		const faces = [
