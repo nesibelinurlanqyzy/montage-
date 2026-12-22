@@ -240,7 +240,8 @@ const S4: React.FC<{c: SceneCtx}> = ({c}) => {
 
 // ============ 5: ЗИЯНДЫ ЗАТТЫ АЛУ ============
 const S5: React.FC<{c: SceneCtx}> = ({c}) => {
-	const {t, mouth} = c;
+	const {mouth} = c;
+	const t = c.t * 1.22; // әрекет дауыс ырғағына сай жылдамырақ
 	const s = 0.96;
 	const w1 = walk(t, -0.3, 1.1, -160, 330); // келеді
 	const cr = ramp(t, 1.35, 1.75, easeIO) - ramp(t, 1.95, 2.35, easeIO); // еңкейіп алады

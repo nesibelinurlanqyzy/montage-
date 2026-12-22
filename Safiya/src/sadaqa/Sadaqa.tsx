@@ -80,7 +80,7 @@ const sfxFor = (id: string, wt: (n: string, k?: number) => number): Fx[] => {
 		case 's2': return [...title, [0, 'steps', 0.12, 0.75], [1.25, 'pop', 0.15], [wt('көңілін') - 0.1, 'pop', 0.15], [wt('көңілін') + 0.75, 'sparkle', 0.12]];
 		case 's3': return [...title, [0, 'steps', 0.13, 4.6], [wt('көмектесу') - 0.3, 'rustle', 0.16], [wt('көмектесу') + 0.3, 'sparkle', 0.11]];
 		case 's4': return [...title, [0, 'steps', 0.12, 0.9], [wt('бағыт') - 0.45, 'whoosh', 0.12], ...[0, 1, 2, 3].map((i): Fx => [wt('бағыт') + 0.2 + i * 0.25, 'tick', 0.08]), [wt('бағыт') + 1.0, 'pop', 0.18]];
-		case 's5': return [...title, [0, 'steps', 0.13, 1.0], [0.85, 'pop', 0.16], [1.8, 'rustle', 0.2], [2.4, 'steps', 0.13, 0.9], [3.72, 'thud', 0.22], [3.72, 'rustle', 0.12], [4.85, 'chime', 0.12]];
+		case 's5': return [...title, ...([[0, 'steps', 0.13, 0.85], [0.85, 'pop', 0.16], [1.8, 'rustle', 0.2], [2.4, 'steps', 0.13, 0.75], [3.72, 'thud', 0.22], [3.72, 'rustle', 0.12], [4.85, 'chime', 0.12]] as Fx[]).map((x): Fx => [x[0] / 1.22, x[1], x[2], x[3]])];
 		case 's6': return [...title, [0.05, 'thud', 0.12], [wt('татуластыру') + 0.05, 'whoosh', 0.12], [wt('татуластыру') + 0.65, 'pop', 0.18], [wt('татуластыру') + 0.8, 'sparkle', 0.14]];
 		case 'joy': return [[0.55, 'pop', 0.14], [wt('жақсылық') + 0.3, 'whoosh', 0.1], [wt('үлкен') - 0.05, 'sparkle', 0.16]];
 		case 'final': return [...[0, 1, 2, 3, 4, 5].map((i): Fx => [0.15 + i * 0.22, 'pop', 0.1]), [wt('бай'), 'chime', 0.1], [wt('ал'), 'pop', 0.14], [wt('жіберіп') + 0.35, 'whoosh', 0.14], [wt('еске'), 'sparkle', 0.12]];
