@@ -13,7 +13,8 @@ const SC=[
 {fs:50,q:'Неге менің жақсылығымды ешкім бағаламайды?',v:'Сонда кім / заттың / ең кішкентай бөлшегінің салмағындай жақсылық істеген болса, ол оны көреді',s:'Зілзала сүресі, 7-аят',x:0,k:'Адамдардың бағасы үшін емес, Алланың разылығы үшін жақсылық жаса.',th:'cream',pc:'lilac',lay:1,tr:'lens'},
 {q:'Ертең мені не күтіп тұр?',v:'…Ешбір жан ертең не табатынын білмейді…',s:'Лұқман сүресі, 34-аят',x:1,k:'Болашағыңды жоспарла, бірақ бүгінгі күніңді уайыммен өткізбе.',th:'dark',pc:'none',lay:2,tr:'arch'}];
 const wc=s=>s.split(/\s+/).filter(w=>/[а-яәғқңөұүһі]/i.test(w)).length;
-// уақыт: сұрақ → өзгеріс+аят → кеңес → ауысу (оқу жылдамдығы ~2.3 сөз/с + қор)
-SC.forEach(s=>{s.tB=+(0.9+wc(s.q)/2.8).toFixed(1);s.tV=s.tB+.7;s.tK=+(s.tV+1+wc(s.v)/2.9+.6).toFixed(1);s.tE=+(s.tK+.7+wc(s.k)/2.8+.5).toFixed(1);s.dur=Math.round((s.tE+.6)*2)/2;s.tE=s.dur-.6;});
-const INTRO=6,OUTRO=9.5;
+// уақыт: жалпы ~1:30. Әр кадрдың ұзақтығы сөз санына қарай бөлінеді
+const INTRO=4,OUTRO=7,TARGET=81,BASE=3.6;
+const W=SC.map(s=>wc(s.q)+wc(s.v)+wc(s.k)),per=(TARGET-BASE*12)/W.reduce((a,b)=>a+b,0);
+SC.forEach((s,i)=>{s.dur=Math.round((BASE+W[i]*per)*2)/2;s.tE=s.dur-.45;s.tB=+(.75+wc(s.q)*.12).toFixed(1);s.tV=+(s.tB+.35).toFixed(2);s.tK=+(s.tV+.7+(s.tE-s.tV-.7)*.42).toFixed(1);});
 if(typeof module!=='undefined')module.exports={SC,INTRO,OUTRO};
