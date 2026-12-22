@@ -41,7 +41,7 @@ function(a,b,t){let s='';const w=st;
  bowl+=P(`M-172,24Q-90,${f(L(24,-120,m))} 0,${f(L(24,-128,m))}Q90,${f(L(24,-120,m))} 172,24Q0,${f(L(24,70,m))} -172,24Z`,'#EFAE84');
  for(let i=0;i<46;i++){const u=rnd(i)*2-1,yy=L(20,-112*(1-u*u)*rnd(i+50)*.92+16,m);if(m>.02)bowl+=G(u*150*Math.min(1,m*1.6),yy,1,rnd(i+9)*180,E(0,0,13,6.5,i%3?C.peachD:C.peachL))}
  bowl+=P('M-190,20C-186,150 -110,196 0,196S186,150 190,20A190,40 0 0,1 -190,20Z',C.green2)+P('M-172,72Q0,128 172,72','none',C.sage,7,'opacity=".9"')+P('M-150,108Q0,160 150,108','none',C.peach,4,'stroke-dasharray="2 16"');
- s+=G(0,L(160,0,back(a)),L(.6,1,out(a)),0,bowl);
+ s+=G(0,L(160,0,back(a)),out(a),0,bowl);
  const cp=seg(a,.45,1),cy=L(-260,-6,Math.pow(cp,2));if(b<.15&&cp>0)s+=G(10,cy-Math.abs(Math.sin(cp*pi*2))*0,1,0,`<g transform="scale(${f(Math.abs(Math.cos(cp*9))*.8+.2)} 1)">`+O(0,0,40,C.peachD)+O(0,0,29,'#EFAE84')+'</g>',1-seg(b,0,.12));
  for(let i=0;i<26;i++){const q=seg(b,.05+i*.022,.25+i*.022);if(q>0&&q<1)s+=G(L(-250,0,Math.sqrt(q))+rnd(i)*30-15,L(-270,-60*m-10,q*q),1,rnd(i)*200+q*200,E(0,0,14,7,i%2?C.peachD:'#EFAE84'))}
  return s},
@@ -128,7 +128,7 @@ function(a,b,t){let s='';const xs=[-300,-150,0,150,300],h=[250,310,210,285,335],
   else{const o=io(seg(b,.4,1));for(let r=0;r<3;r++)for(let j=0;j<9;j++){const an=(j-4)/4*L(16,160,o)+(r%2?20:0)*o;g+=G(0,0,L(.72,1.25-r*.3,o),an,P(`M0,0C${-26},-30 ${-22},-74 0,-92C22,-74 26,-30 0,0Z`,[C.peachD,C.peach,C.paper][r]))}g+=O(0,0,20*seg(o,.4,1),C.green);if(o<.5)g+=P('M-30,6Q-26,-30 0,-34Q26,-30 30,6Q0,26 -30,6Z',C.sageD,'none',0,`opacity="${1-o*2}"`)}
   s+=G(x+sw,top,back(seg(q,.55,1)),sw,g)});
  return s},
-function(a,b,t){let s='';const u=io(seg(b,.22,.8)),dr=seg(a,0,.4),y=L(-520,0,dr*dr),im=seg(a,.4,.55),sq=1-.07*Math.sin(im*pi);
+function(a,b,t){let s='';const u=io(seg(b,.22,.8)),dr=seg(a,0,.4),y=L(-1500,0,dr*dr),im=seg(a,.4,.55),sq=1-.07*Math.sin(im*pi);
  const rock=[...Array(N)].map((_,i)=>{const an=i/N*2*pi-pi/2,m=1+.07*Math.sin(3*an+1)+.05*Math.sin(5*an+2)+.03*Math.cos(9*an);return[Math.cos(an)*205*m,Math.sin(an)*190*m]});
  s+=E(0,212,L(80,L(210,350,u),dr),22,C.green,'opacity=".16"');
  if(im>0&&im<1)for(let i=0;i<8;i++)s+=O((i<4?-1:1)*(170+im*110+i%4*18),206-im*(14+i%4*14),(1-im)*13,C.sageD);
@@ -137,6 +137,7 @@ function(a,b,t){let s='';const u=io(seg(b,.22,.8)),dr=seg(a,0,.4),y=L(-520,0,dr*
    g+=P(poly(sh),C.green);[[.86,C.sage],[.74,C.paper],[.62,C.lilac],[.49,C.lilacD],[.34,C.peach],[.17,C.paper]].forEach((q,i)=>{const k=out(seg(u,.1+i*.09,.55+i*.09));g+=P(poly(sh.map((p,j)=>{const w=1+.05*Math.sin(j*.9+i*2)*(i>1?1:0);return[p[0]*q[0]*w*k-0*z,p[1]*q[0]*w*k]})),q[1])});
    for(let i=0;i<10;i++){const an=i*36+t*3*z;g+=G(0,0,.92*back(seg(u,.6+i*.02,1)),an,P('M-8,-32L0,-68L8,-32Z',i%2?C.peachD:C.paper))}
    s+=G(z*L(0,205,u),L(0,14,u),L(1,.9,u),z*L(0,8,u),g)});
+ if(u>0)s+=draw('M6,-186L-22,-120L26,-60L-18,0L30,60L-14,120L8,186',C.peach,9*(1-seg(u,0,.25)),1,`opacity="${1-seg(u,.15,.25)}"`);
  if(u>.3)for(let i=0;i<12;i++){const q=seg(u,.3,1),an=-pi*(.12+.76*i/11);s+=O(Math.cos(an)*L(40,330,out(q))*1.05,Math.sin(an)*L(40,238,out(q))+20,(4+rnd(i)*7)*Math.sin(q*pi*.8),i%3?C.peachD:C.lilacD)}
  return s},
 function(a,b,t){let s='';const q=back(seg(a,0,.6)),sp=seg(b,.1,.95),dir=b<=0?-17*out(seg(a,.4,.9))+Math.sin(t*2)*1.2:-17*Math.exp(-4.2*sp)*Math.cos(sp*13)*(1-seg(sp,.85,1));
@@ -185,17 +186,17 @@ function panel(i,a,b){const s=SC[i];if(!PC[s.pc])return'';const forms=[[blob(1,4
 // ---------- прогресс: 12 жапырақты өркен
 function vine(i,p,th){const x=k=>92+k*62,y=k=>286+Math.sin(k*.95)*9;let s='';const pts=[...Array(25)].map((_,j)=>[x(j/2-.4),y(j/2-.4)]);const d=poly(pts,0);
  s+=P(d,'none',TH[th].ink,3,'opacity=".22"');s+=draw(d,TH[th].ink,5,(i+p+.35)/12);
- for(let k=0;k<12;k++){const up=k%2?1:-1,r=up<0?-52:52;const on=k<i?1:k==i?back(p):0;s+=G(x(k),y(k),1,r,P(leafD(36,12),'none',TH[th].ink,2.5,'opacity=".35"'));if(on>0)s+=G(x(k),y(k),on*(k==i?1.28:1),r,P(leafD(36,12),k==i?C.peachD:(th=='dark'?C.sage:C.sageD)))}
+ for(let k=0;k<12;k++){const up=k%2?1:-1,r=up<0?-52:52;const on=k<i?1:k==i?back(p):0,pv=k==i-1?1-io(p):0,gc=th=='dark'?C.sage:C.sageD;s+=G(x(k),y(k),1,r,P(leafD(36,12),'none',TH[th].ink,2.5,'opacity=".35"'));if(on>0)s+=G(x(k),y(k),on*(k==i?1.28:1+.28*pv),r,P(leafD(36,12),k==i?C.peachD:hex(gc,C.peachD,pv)))}
  return s}
 const words=(txt,p,cls='')=>{const w=txt.split(' ');return w.map((x,i)=>{const q=out(st(p,i,w.length,.4));return`<span class="w ${cls}" style="opacity:${q.toFixed(2)};transform:translateY(${f((1-q)*34)}px) rotate(${f((1-q)*3)}deg)">${x}</span>`}).join(' ')};
 const verseHTML=(v,p)=>{let note=false;const w=('«'+v+'»').split(' ');return w.map((x,i)=>{const q=out(st(p,i,w.length,.35));let c='';if(x[0]=='/'&&!note){note=true;c='nt'}else if(note){c='nt';if(x[0]=='/'){note=false}}return`<span class="w ${c}" style="opacity:${q.toFixed(2)};transform:translateY(${f((1-q)*18)}px)">${x}</span>`}).join(' ')};
 const svg=c=>`<svg width="1080" height="1920" viewBox="0 0 1080 1920" style="position:absolute;inset:0">${c}</svg>`;
 function scene(i,t){const s=SC[i],th=TH[s.th],a=seg(t,.05,1.1),b=seg(t,s.tB,s.tB+1.9),m=io(seg(t,s.tB,s.tB+.65));
- const L1=s.lay==1;const iy=L(1060,L1?810:570,m),is=L(1.0,.86,m),qy=L1?L(385,352,m):L(385,846,m),qs=L(1.36,1,m);
+ const L1=s.lay==1;const iy=L(1060,L1?810:570,m),is=L(1.0,.86,m),qy=L1?L(385,352,m):(m<.5?L(385,350,m*2):L(880,846,m*2-1)),qs=L1?L(1.36,1,m):(m<.5?1.36:1),qo=L1?1:(m<.5?1-seg(m,0,.3):seg(m,.7,1));
  const big=String(i+1).padStart(2,'0');
- let v=svg((s.pc!='none'?'':'')+G(505,iy,is,0,panel(i,a,b)+IL[i](a,b,t))+vine(i,seg(t,.1,.8),s.th));
- v+=`<div class="num" style="left:${L(700,730,m)}px;top:${qy-22}px;color:${s.th=='dark'?C.sage:C.green};opacity:${(.9*m).toFixed(2)}">${big}</div>`;
- v+=`<div class="q" style="top:${qy}px;color:${th.ink};transform:scale(${qs.toFixed(3)});${s.fs?`font-size:${s.fs}px;width:665px;`:""}">${words('«'+s.q+'»',seg(t,.1,.75))}</div>`;
+ let v=svg((s.pc!='none'?'':'')+G(505,iy,is,0,panel(i,a,b)+IL[i](a,b,t),seg(t,0,.22))+`<g opacity="${i==0?seg(t,0,.4):1}">`+vine(i,seg(t,.1,.7),s.th)+'</g>');
+ v+=`<div class="num" style="left:${L(700,730,m)}px;top:${qy-22}px;color:${s.th=='dark'?C.sage:C.green};opacity:${(.9*seg(m,.7,1)).toFixed(2)}">${big}</div>`;
+ v+=`<div class="q" style="opacity:${qo.toFixed(2)};top:${qy}px;color:${th.ink};transform:scale(${qs.toFixed(3)});${s.fs?`font-size:${s.fs}px;width:665px;`:""}">${words('«'+s.q+'»',seg(t,.1,.75))}</div>`;
  const cp=back(seg(t,s.tV-.1,s.tV+.5)),vp=seg(t,s.tV+.05,s.tV+.85),kp=seg(t,s.tK,s.tK+.6);
  v+=`<div class="col"><div class="card" style="opacity:${seg(t,s.tV-.1,s.tV+.2)};clip-path:inset(0 ${f((1-cl(cp))*100)}% 0 0 round 34px);background:${th.card}"><div class="v">${verseHTML(s.v,vp)}</div><div class="src" style="opacity:${seg(vp,.7,1)}"><b>${s.s}</b>${s.x?'<i>үзінді</i>':''}</div></div>`;
  v+=`<div class="tip" style="color:${th.ink}"><svg width="66" height="66" viewBox="-33 -33 66 66">${O(0,0,33*back(seg(kp,0,.4)),C.peachD)}${G(-13,12,back(seg(kp,.2,.6)),-45,P(leafD(38,13),C.paper))}</svg><div>${words(s.k,kp)}</div></div></div>`;
@@ -230,6 +231,6 @@ function trans(type,p,col){const q=io(p);const full=(d,x,y,s,r=0)=>`<g transform
  case'tilt':return full('M-2400,0H2400V3000H-2400Z',540,L(2300,-700,q),1,-17*(1-q));
  case'arch':return full(lin(archP(520,540)),505,570,q*8)}return''}
 let grain='';
-function frame(k,t){uid=0;let r,tr='';if(k=='cover')r={bg:C.cream,h:svg(windows((i,b)=>b?1:(i<12?1:0),505,1195,.92,1,0))+titleH(1,330,72)};
- else if(k==0)r=intro(t);else if(k==13)r=outro(t);else{const s=SC[k-1];r=scene(k-1,t);if(t>s.tE){const nx=k<12?TH[SC[k].th].bg:C.cream;tr=svg(trans(s.tr,(t-s.tE)/(s.dur-s.tE),nx))}}
- const F=document.getElementById('f');F.style.background=r.bg;F.innerHTML=r.h+tr+`<div class="at" style="color:${k!='cover'&&k>0&&k<13?TH[SC[k-1].th].sub:TH.cream.sub};opacity:${tr||(k===0&&t>INTRO-.7)?0:1}">@nurlanqyzy_nesibeli</div>`+'<div class="gr"></div>'+(window.SAFE?'<div class="safe"></div>':'')}
+function frame(k,t){uid=0;let r,tr='',at=k!='cover'&&k>0&&k<13?SC[k-1].th:'cream',ao=1;if(k=='cover')r={bg:C.cream,h:svg(windows((i,b)=>b?1:(i<12?1:0),505,1195,.92,1,0))+titleH(1,330,72)};
+ else if(k==0){r=intro(t);ao=t<1?seg(t,.2,.6):1-seg(t,INTRO-.8,INTRO-.6);if(t>INTRO-.4)tr=svg(trans('arch',(t-INTRO+.4)/.4,C.cream))}else if(k==13)r=outro(t);else{const s=SC[k-1];r=scene(k-1,t);if(t>s.tE){const nx=k<12?TH[SC[k].th].bg:C.cream;const p=(t-s.tE)/(s.dur-s.tE),hf=p>.45&&k<12?SC[k].th:s.th;at=p>.45?(k<12?SC[k].th:'cream'):s.th;tr=svg(trans(s.tr,p,nx)+`<g opacity="${k==12?1-seg(p,0,.6):1}">`+vine(k-1,1,hf)+'</g>')}}
+ const F=document.getElementById('f');F.style.background=r.bg;F.innerHTML=r.h+tr+`<div class="at" style="color:${TH[at].sub};opacity:${k==1?seg(t,0,.4):ao}">@nurlanqyzy_nesibeli</div>`+'<div class="gr"></div>'+(window.SAFE?'<div class="safe"></div>':'')}
