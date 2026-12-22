@@ -203,7 +203,7 @@ function scene(i,t){const s=SC[i],th=TH[s.th],a=seg(t,.05,1.1),b=seg(t,s.tB,s.tB
  return{bg:th.bg,h:v}}
 // ---------- 12 терезе (бастапқы / соңғы)
 function windows(op,cx,cy,sc,t,qm=1){let s='';for(let k=0;k<12;k++){const c=k%4,r=Math.floor(k/4),o=io(cl(op(k))),ar=lin(archP(176,206)),col=[C.sage,C.peach,C.lilac,C.sageL,C.peach,C.sageL,C.green2,C.lilac,C.sage,C.peachL,C.lilac,C.peach][k];
- let g=P(lin(archP(196,226)),C.green)+clip(ar,`<rect x="-100" y="-110" width="200" height="220" fill="${col}"/>`+(o>0?G(0,14,.235*back(o),0,IL[k](1,1,t)):''));
+ let g=P(lin(archP(196,226)),C.green)+clip(ar,`<rect x="-100" y="-110" width="200" height="220" fill="${col}"/>`+(o>0?G(0,14,[.235,.2,.235,.235,.235,.235,.235,.185,.165,.185,.225,.235][k]*back(o),0,IL[k](1,1,t)):''));
  [-1,1].forEach(z=>{const w=1-o*.86;g+=clip(ar,`<g transform="translate(${z*88} 0) scale(${w.toFixed(3)} 1)"><rect x="${z>0?-88:0}" y="-110" width="88" height="220" fill="${C.sageD}"/><rect x="${z>0?-74:14}" y="-30" width="60" height="118" rx="6" fill="none" stroke="${C.sage}" stroke-width="4"/><path d="M${z>0?-88:88},-110V110" stroke="${C.green}" stroke-width="4"/></g>`)});
  if(qm&&o<.5)g+=`<text y="30" text-anchor="middle" font-family="Lora" font-weight="700" font-size="104" fill="${C.cream}" opacity="${1-o*2}">?</text>`;
  s+=G((c-1.5)*214,(r-1)*246,back(cl(op(k,1))),0,g)}return G(cx,cy,sc,0,s)}
@@ -231,6 +231,6 @@ function trans(type,p,col){const q=io(p);const full=(d,x,y,s,r=0)=>`<g transform
  case'tilt':return full('M-2400,0H2400V3000H-2400Z',540,L(2300,-700,q),1,-17*(1-q));
  case'arch':return full(lin(archP(520,540)),505,570,q*8)}return''}
 let grain='';
-function frame(k,t){uid=0;let r,tr='',at=k!='cover'&&k>0&&k<13?SC[k-1].th:'cream',ao=1;if(k=='cover')r={bg:C.cream,h:svg(windows((i,b)=>b?1:(i<12?1:0),505,1195,.92,1,0))+titleH(1,330,72)};
- else if(k==0){r=intro(t);ao=t<1?seg(t,.2,.6):1-seg(t,INTRO-.8,INTRO-.6);if(t>INTRO-.4)tr=svg(trans('arch',(t-INTRO+.4)/.4,C.cream))}else if(k==13)r=outro(t);else{const s=SC[k-1];r=scene(k-1,t);if(t>s.tE){const nx=k<12?TH[SC[k].th].bg:C.cream;const p=(t-s.tE)/(s.dur-s.tE),hf=p>.45&&k<12?SC[k].th:s.th;at=p>.45?(k<12?SC[k].th:'cream'):s.th;tr=svg(trans(s.tr,p,nx)+`<g opacity="${k==12?1-seg(p,0,.6):1}">`+vine(k-1,1,hf)+'</g>')}}
- const F=document.getElementById('f');F.style.background=r.bg;F.innerHTML=r.h+tr+`<div class="at" style="color:${TH[at].sub};opacity:${k==1?seg(t,0,.4):ao}">@nurlanqyzy_nesibeli</div>`+'<div class="gr"></div>'+(window.SAFE?'<div class="safe"></div>':'')}
+function frame(k,t){uid=0;let r,tr='',at=k!='cover'&&k>0&&k<13?SC[k-1].th:'cream',ao=1;if(k=='cover')r={bg:C.cream,h:svg(windows((i,b)=>1,540,1185,.92,1,0))+titleH(1,330,72)};
+ else if(k==0){r=intro(t);ao=t<1?seg(t,.2,.6):1-seg(t,INTRO-.8,INTRO-.6);if(t>INTRO-.45)tr=svg(G(211,924,16*io((t-INTRO+.45)/.42),0,P(lin(archP(176,206)),C.cream)))}else if(k==13)r=outro(t);else{const s=SC[k-1];r=scene(k-1,t);if(t>s.tE){const nx=k<12?TH[SC[k].th].bg:C.cream;const p=(t-s.tE)/(s.dur-s.tE),hf=p>.45&&k<12?SC[k].th:s.th;at=p>.45?(k<12?SC[k].th:'cream'):s.th;tr=svg(trans(s.tr,p,nx)+`<g opacity="${k==12?1-seg(p,0,.6):1}">`+vine(k-1,1,hf)+'</g>')}}
+ const F=document.getElementById('f');F.style.background=r.bg;F.innerHTML=r.h+tr+`<div class="at" style="${k=='cover'?'width:1080px;top:1570px;':''}color:${TH[at].sub};opacity:${k==1?seg(t,0,.4):ao}">@nurlanqyzy_nesibeli</div>`+'<div class="gr"></div>'+(window.SAFE?'<div class="safe"></div>':'')}
