@@ -111,7 +111,7 @@ export class Cartridge extends THREE.Group {
   drum: THREE.Mesh; gears: THREE.Mesh[] = [];
   constructor(labelTex: THREE.Texture) {
     super();
-    const L = 6.0, blk = plastic({ color: "#060607", roughness: 0.42, clearcoat: 0.25, envMapIntensity: 0.4 }), blk2 = plastic({ color: "#0b0b0d", roughness: 0.5, clearcoat: 0.2, envMapIntensity: 0.6 }), gloss = plastic({ color: "#08080a", roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.15 });
+    const L = 6.0, blk = plastic({ color: "#060607", roughness: 0.42, clearcoat: 0.12, envMapIntensity: 0.3, specularIntensity: 0.55 }), blk2 = plastic({ color: "#0b0b0d", roughness: 0.5, clearcoat: 0.1, envMapIntensity: 0.35, specularIntensity: 0.6 }), gloss = plastic({ color: "#08080a", roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.15 });
     const prof = (pts: number[][]) => { const s = new THREE.Shape(); pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); s.closePath(); return s; };
     const bar = (s, len, m, x = 0, b = 0.05) => { const o = mesh(ext(s, len, b, 4, 24), m); o.rotation.y = Math.PI / 2; o.position.x = x; this.add(o); return o; };
     // тонер бункері (z — тереңдік, y — биіктік); extrude осі x-ке бұрылады, profile x → -z

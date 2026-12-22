@@ -9,7 +9,7 @@ import { T } from "./timeline";
 import { clamp, inCubic, inOut, lerp, outCubic, outExpo, prog, rng, smooth, spring } from "./ease";
 import { fx, goldSide, gold, makeEnv, U } from "./materials";
 import { flip, shapesFromPath, Text3D } from "./text3d";
-import { bauble, Cartridge, Laptop, pedestal, Shield } from "./objects";
+import { rrect, bauble, Cartridge, Laptop, pedestal, Shield } from "./objects";
 import { burst, field, logoParticles } from "./particles";
 
 const W = 1080, H = 1920, DIST = 9.6 / Math.tan((17.5 * Math.PI) / 180);
@@ -22,7 +22,7 @@ export class Stage {
   out: ShaderPass; bg: THREE.Mesh; key: THREE.PointLight; key2: THREE.PointLight;
   logo = new THREE.Group(); logoMats: THREE.Material[] = []; lp1: THREE.Points; lp2: THREE.Points;
   tx: Record<string, Text3D> = {}; svc: Service[] = []; laptop = new Laptop(); shield = new Shield(); cart: Cartridge; mini: THREE.Group[] = []; miniL = new Laptop(); miniS = new Shield();
-  fields: THREE.Points[] = []; b0 = burst(500, 5); b1 = burst(700, 6); b2 = burst(500, 8); balls: THREE.Group[] = []; toner: THREE.Points; ring: THREE.Mesh; halo: THREE.Mesh[] = [];
+  fields: THREE.Points[] = []; b0 = burst(500, 5); b1 = burst(700, 6); b2 = burst(500, 8); balls: THREE.Group[] = []; toner: THREE.Points; ring: THREE.Mesh; halo: THREE.Mesh[] = []; pill!: THREE.Mesh;
 
   constructor(canvas: HTMLCanvasElement, private a: Assets) {
     const r = (this.r = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: "high-performance" }));
@@ -67,9 +67,11 @@ export class Stage {
     // МӘТІНДЕР
     const add = (k: string, s: string, size: number, x: number, y: number, o: any = {}) => { const t = new Text3D(a.font, s.replace(/ /g, "\u00a0"), { size, max: 8.75, ...o }); t.position.set(x, y, o.z ?? 0); this.scene.add(t); this.tx[k] = t; return t; };
     add("t1", "ЖАҢА ЖЫЛДЫҚ", 1.02, 0, -1.15); add("t2", "АКЦИЯ", 1.75, 0, -2.75);
-    add("pct", "−20%", 3.15, 0, 0.9, { depth: 1.25, bevel: 0.08, track: 0.03, max: 9.3 });
+    add("pct", "−20%", 3.15, 0, 0.9, { depth: 1.25, bevel: 0.08, track: 0.03, max: 8.7 });
     add("save", "2 300 ₸", 2.45, 0, -0.9, { depth: 0.6 }); add("saveW", "үнемдеңіз!", 1.5, 0, -2.75); add("until", "31 желтоқсанға дейін!", 0.78, 0, -4.6);
-    add("w1", "САПА!", 1.25, 0, -0.55); add("w2", "СЕНІМ!", 1.25, 0, -2.1); add("w3", "КӘСІБИ ҚЫЗМЕТ!", 1.02, 0, -3.6);
+    add("w1", "САПА!", 1.2, 0, 0.0); add("w2", "СЕНІМ!", 1.2, 0, -1.4); add("w3", "КӘСІБИ ҚЫЗМЕТ!", 1.02, 0, -2.72);
+    add("phone", "+7 (775) 894-64-36", 0.95, 0, -4.75, { max: 8.0, mat: fx(new THREE.MeshPhysicalMaterial({ color: "#fff3d6", metalness: 0.7, roughness: 0.3, emissive: "#ffe9bd", emissiveIntensity: 0.55 })) });
+    { const o = rrect(9.0, 1.65, 0.8); o.holes.push(rrect(8.86, 1.51, 0.74)); const g = new THREE.ExtrudeGeometry(o, { depth: 0.12, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, curveSegments: 24 }); this.pill = new THREE.Mesh(g, gold({ roughness: 0.15 }, 0, 1, 0)); this.pill.position.set(0, -4.75, -0.2); this.scene.add(this.pill); }
     const greyM = () => fx(new THREE.MeshPhysicalMaterial({ color: "#d6d3cc", metalness: 0.9, roughness: 0.35, emissive: "#777", emissiveIntensity: 0.35 })), greyS = () => fx(new THREE.MeshPhysicalMaterial({ color: "#77736a", metalness: 1, roughness: 0.4 }));
 
     // ҮШ ҚЫЗМЕТ
@@ -99,7 +101,7 @@ export class Stage {
       field(12, 4, { box: [15, 24, 5, 12], vel: [0.3, -1.1, 0], size: [18, 46], col: "#9aa0b4", col2: "#c8a060", a: 0.13, soft: 0.6 }),
     ]; this.fields.forEach((f) => this.scene.add(f));
     this.scene.add(this.b0, this.b1, this.b2);
-    this.toner = field(900, 9, { box: [1.1, 6.5, 1.1, 0], vel: [0, -5.5, 0], size: [2, 5], col: "#ffab40", col2: "#ffe0a0", a: 0.9, sway: 0.18 }); this.scene.add(this.toner);
+    this.toner = field(900, 9, { box: [1.1, 6.5, 1.1, 0], vel: [0, -5.5, 0], size: [3, 8], col: "#ffab40", col2: "#ffe0a0", a: 1.7, sway: 0.12 }); this.scene.add(this.toner);
     const bm = gold({ roughness: 0.12 }, -1, 1, 0.5), bk = new THREE.MeshPhysicalMaterial({ color: "#0b0908", metalness: 0.8, roughness: 0.1, clearcoat: 1 });
     ([[-4.55, 8.0, -2.5, 0.85, bm], [-3.0, 9.1, -4, 0.6, bk], [4.6, 8.2, -2.5, 0.75, bk], [3.35, 9.2, -3.5, 0.62, bm]] as any[]).forEach(([x, y, z, R, m]) => { const q = bauble(R, m); q.userData.p = [x, y, z]; this.balls.push(q); this.scene.add(q); });
   }
@@ -130,7 +132,7 @@ export class Stage {
       const k = prog(t, T.finalSolid - 0.35, 0.5);
       this.logo.position.set(0, 3.7, 0); this.logo.rotation.set(0, lerp(0.6, 0, spring(t - T.s7 - 0.1, 0.9, 0.7)) + Math.sin(t * 1.4) * 0.05, 0); this.logo.scale.setScalar(1 + 0.05 * Math.sin(clamp((t - T.finalSolid) / 0.35) * Math.PI));
       p2.uT.value = t; p2.uOut.value = 0; p2.uP.value = clamp((t - T.s7 + 0.35) / 1.05); p2.uFade.value = lerp(1, 0, prog(t, T.finalSolid, 0.5));
-      mesh.visible = k > 0; this.logoMats.forEach((m) => { U(m).uReveal.value = rev(k); U(m).uSweep.value = lerp(-9, 9, prog(t, T.finalSweep, 0.6)); });
+      mesh.visible = k > 0; this.logoMats.forEach((m) => { U(m).uReveal.value = rev(k); U(m).uSweep.value = lerp(-9, 11, prog(t, T.finalSweep, 0.55)); });
     }
     const x = this.tx, sw = (k: Text3D, a0, d = 0.8, i = 2.4) => k.setSweep(lerp(-10, 11, prog(t, a0, d)), i);
     x.t1.animate(t, T.title, T.s1Out, "rise", 0.025); x.t2.animate(t, T.title + 0.25, T.s1Out, "flip", 0.05); sw(x.t1, 2.15, 0.6); sw(x.t2, 2.2, 0.6);
@@ -161,7 +163,7 @@ export class Stage {
       if (i === 1) { v.ped.position.y = -3.0; v.obj.position.set(0, 0.35 + Math.sin(q * 2) * 0.12, 0); v.obj.rotation.set(-0.08, lerp(-7.2, -0.35, outCubic(clamp(q / 1.6))) + 0.24 * Math.max(0, q - 0.7), 0); this.shield.check.scale.setScalar(Math.max(0.01, spring(q - 1.0, 1.8, 0.45))); this.shield.rings.forEach((r, j) => r.rotation.set(1.15 + j * 0.35 + Math.sin(q) * 0.2, 0.3 * (j ? -1 : 1), q * (j ? -1.9 : 1.6))); U(this.shield.g1).uSweep.value = lerp(-8, 10, prog(q, 1.7, 0.8)); }
       if (i === 2) { v.ped.position.y = -2.3; v.obj.position.set(0, -0.25 + Math.sin(q * 2) * 0.1, 0); v.obj.rotation.set(0.42 + Math.sin(q * 1.2) * 0.08, lerp(-6.4, -0.62, outCubic(clamp(q / 1.6))) + 0.26 * Math.max(0, q - 0.7), 0); this.cart.drum.rotation.x = q * 3; this.cart.gears.forEach((g, j) => (g.rotation.z = q * (j % 2 ? -3.4 : 2.6))); }
     });
-    { const q = t - T.s5; this.toner.visible = q > 0.9 && q < 3.9; this.toner.position.set(0, 7.2, -0.6); (this.toner.material as any).uniforms.uAl.value = 0.9 * smooth(prog(q, 0.9, 0.4)) * (1 - prog(q, 3.2, 0.5)); }
+    { const q = t - T.s5; this.toner.visible = q > 0.9 && q < 3.9; this.toner.position.set(0, 7.2, -0.6); (this.toner.material as any).uniforms.uAl.value = 1.7 * smooth(prog(q, 0.9, 0.4)) * (1 - prog(q, 3.2, 0.5)); }
 
     // ── ҮШ БЕЛГІ БІРГЕ
     const z = t - T.s6, zo = inCubic(prog(t, T.s6Out, 0.4)); const on6 = z > 0 && zo < 1;
@@ -175,11 +177,24 @@ export class Stage {
 
     // ── ФИНАЛ
     x.w1.animate(t, T.w1, 99, "slam", 0.02); x.w2.animate(t, T.w2, 99, "slam", 0.02); x.w3.animate(t, T.w3, 99, "slam", 0.012); [x.w1, x.w2, x.w3].forEach((w, i) => sw(w, T.finalSweep + i * 0.05, 0.6));
+    x.phone.animate(t, T.phone, 99, "rise", 0.014); sw(x.phone, T.finalSweep + 0.05, 0.55, 1.4);
+    { const e = spring(t - T.phone, 1.4, 0.6); this.pill.visible = e > 0; this.pill.scale.set(Math.max(0.001, e), Math.max(0.001, spring(t - T.phone - 0.08, 1.6, 0.6)), 1); U(this.pill.material as THREE.Material).uSweep.value = lerp(-10, 11, prog(t, T.finalSweep + 0.05, 0.55)); }
+    const dim = lerp(1, 0.25, prog(t, T.s7, 0.8)); this.key.intensity = 75 * dim; this.key2.intensity = 40 * dim;
     const fl = (h, k) => { const d = t - h; return d > 0 ? Math.exp(-d * 10) * k : 0; };
-    const u = this.out.uniforms; u.uT.value = t; u.uFl.value = fl(T.pctHit, 0.1) + fl(T.logoSolid, 0.14) + fl(T.finalSolid, 0.2) + fl(T.save + 0.25, 0.12); u.uFade.value = smooth(prog(t, -0.05, 0.25));
+    const u = this.out.uniforms; u.uT.value = t; u.uFl.value = fl(T.pctHit, 0.022) + fl(T.logoSolid, 0.012) + fl(T.finalSolid, 0.015) + fl(T.save + 0.25, 0.01); u.uFade.value = smooth(prog(t, -0.05, 0.25));
     const c = (this.bg.material as any).uniforms; c.uG.value = 1 + fl(T.pctHit, 2.5) + 0.12 * Math.sin(t * 1.7);
     void s;
   }
+  /** Обложка: логотип + ЖАҢА ЖЫЛДЫҚ АКЦИЯ + −20% */
+  cover() {
+    this.update(2.7); const x = this.tx, set = (k: Text3D, y, s = 1) => { k.position.y = y; k.scale.setScalar(s); k.setSweep(99); };
+    this.logo.position.y = 4.9; this.logo.scale.setScalar(0.82); this.logoMats.forEach((m) => (U(m).uSweep.value = 99));
+    set(x.t1, 1.75); set(x.t2, 0.05, 1.05); x.pct.animate(5, 3, 99, "slam"); x.pct.rotation.set(-0.05, 0.16, 0); set(x.pct, -3.4, 1.02); this.halo.forEach((h) => (h.visible = false));
+    const c = (this.bg.material as any).uniforms; c.uC.value.set(0.5, 0.42); c.uG.value = 1.5;
+    const u = (this.b1.material as any).uniforms; this.b1.visible = true; u.uA.value = 0.45; u.uR.value = 10; this.b1.position.y = -3.4;
+    this.b0.visible = false; this.blit(1);
+  }
+  private blit(n: number) { const r = this.r; r.setRenderTarget(this.acc); r.setClearColor(0, 1); r.clear(); (this.quad.material as any).uniforms.k.value = 1 / n; r.autoClear = true; r.setRenderTarget(this.rt); r.render(this.scene, this.cam); r.autoClear = false; r.setRenderTarget(this.acc); r.render(this.qs, this.qc); r.autoClear = true; r.setRenderTarget(null); this.comp.render(1 / 30); r.getContext().finish(); }
   /** n > 1 болса — шынайы motion blur (180° shutter, қосалқы кадрлар) */
   render(t: number, fps: number, n: number) {
     const r = this.r; r.setRenderTarget(this.acc); r.setClearColor(0, 1); r.clear();

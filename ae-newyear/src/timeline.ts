@@ -9,5 +9,5 @@ export const T = {
   svc: { obj: 0, name: 0.45, old: 0.95, strike: 1.6, price: 1.95, sweep: 2.6, out: 3.72 },
   check: 2.75, // ноутбук: жасыл құсбелгі (сахна басынан)
   s6: 18.0, save: 18.75, saveWord: 19.15, until: 19.9, s6Out: 21.7,
-  s7: 22.0, finalSolid: 22.75, w1: 22.95, w2: 23.4, w3: 23.85, finalSweep: 24.1,
+  s7: 22.0, finalSolid: 22.6, phone: 22.7, w1: 22.95, w2: 23.3, w3: 23.65, finalSweep: 24.1,
 };
