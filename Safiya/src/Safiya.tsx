@@ -50,7 +50,7 @@ export type SafiyaProps = {
 const UA = 165; // иық→шынтақ
 const FA = 150; // шынтақ→білезік
 
-const Hand: React.FC<{side: 1 | -1; open?: boolean; hold?: ArmPose['hold']}> = ({side, open, hold}) => {
+export const Hand: React.FC<{side: 1 | -1; open?: boolean; hold?: ArmPose['hold']}> = ({side, open, hold}) => {
 	// side: 1 = кейіпкердің оң қолы (экранда сол жақта). Бас бармақ дененің ортасына қарайды.
 	const s = side === 1 ? 1 : -1; // бас бармақ бағыты: оң қолда +x
 	return (
@@ -145,7 +145,7 @@ export const Motif: React.FC<{color: string; sw?: number}> = ({color, sw = 7}) =
 	</g>
 );
 
-const blinkAmount = (t: number, seed: number) => {
+export const blinkAmount = (t: number, seed: number) => {
 	// табиғи жыпылықтау: 2.6–4 с сайын, 0.14 с
 	const period = 3.1 + (seed % 7) * 0.13;
 	const ph = (t + seed * 0.71) % period;
@@ -153,7 +153,7 @@ const blinkAmount = (t: number, seed: number) => {
 	return 0;
 };
 
-const Eye: React.FC<{x: number; blink: number; look: number; expr: Expr; side: 1 | -1}> = ({x, blink, look, expr, side}) => {
+export const Eye: React.FC<{x: number; blink: number; look: number; expr: Expr; side: 1 | -1}> = ({x, blink, look, expr, side}) => {
 	if (expr === 'happy') {
 		return (
 			<g transform={`translate(${x} -112)`}>
@@ -185,7 +185,7 @@ const Eye: React.FC<{x: number; blink: number; look: number; expr: Expr; side: 1
 	);
 };
 
-const Mouth: React.FC<{open: number; expr: Expr}> = ({open, expr}) => {
+export const Mouth: React.FC<{open: number; expr: Expr}> = ({open, expr}) => {
 	const o = Math.min(1, Math.max(0, open));
 	if (o < 0.08) {
 		if (expr === 'calm') return <path d="M -12 -66 C -5 -63 5 -63 12 -66" fill="none" stroke={C.lip} strokeWidth={4} strokeLinecap="round" />;
@@ -207,10 +207,10 @@ const Mouth: React.FC<{open: number; expr: Expr}> = ({open, expr}) => {
 	);
 };
 
-const HAIR = '#4A2C1C';
+export const HAIR = '#4A2C1C';
 const HAIR_HI = '#7A4A2E';
 
-const Head: React.FC<{t: number; mouth: number; tilt: number; turn: number; look: number; expr: Expr; seed: number; kid?: boolean}> = ({t, mouth, tilt, turn, look, expr, seed, kid}) => {
+export const Head: React.FC<{t: number; mouth: number; tilt: number; turn: number; look: number; expr: Expr; seed: number; kid?: boolean}> = ({t, mouth, tilt, turn, look, expr, seed, kid}) => {
 	const blink = blinkAmount(t, seed);
 	const fx = turn * 8; // беттің ығысуы
 	const browLift = expr === 'surprised' ? -6 : expr === 'calm' ? 1 : 0;
