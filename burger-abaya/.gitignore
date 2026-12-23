@@ -1,0 +1,5 @@
+sim/
+__pycache__/
+sfx/*.wav
+sfx/music.mp3
+sfx/sizzle.mp3
