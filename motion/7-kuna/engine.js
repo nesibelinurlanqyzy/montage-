@@ -194,7 +194,7 @@ function cover(){return{bg:C.cream,h:svg(spk(9)+bigHeart(505,1150,1,1,1,()=>1,k=
 const PRE=.4;let MK=false;const dc=c=>MK?'#000':c;
 function trans(type,p,col){const q=io(p);const full=(d,x,y,s,r=0)=>`<g transform="translate(${x} ${f(y)}) rotate(${f(r)}) scale(${(+s).toFixed(3)})">${P(d,col)}</g>`;switch(type){
  case'ink':{let s='';SP.forEach((m,k)=>s+=G(505+m[0],1130+m[1],1,0,P(lin(blotP(k*1.9,io(seg(p,k*.03,.9+k*.015))*1500,.1)),col)));return s}
- case'blots':{let s='';for(let i=0;i<18;i++)s+=G((i%3)*430+110+rnd(i)*60,Math.floor(i/3)*360+60+rnd(i+4)*60,1,i*30,P(lin(blotP(i,io(st(p,(i*7)%18,18,.6))*430,.13)),col));return s}
+ case'blots':{let s='';for(let i=0;i<18;i++)s+=G((i%3)*430+110+rnd(i)*60,Math.floor(i/3)*360+60+rnd(i+4)*60,1,i*30,P(lin(blotP(i,io(st(p,(i*7)%18,18,.6))*600,.13)),col));return s}
  case'split':return P(`M${f(540-q*640)},-10H${f(540+q*640)}L${f(540+q*760)},380L${f(540+q*600)},760L${f(540+q*770)},1140L${f(540+q*600)},1520L${f(540+q*660)},1930H${f(540-q*600)}L${f(540-q*760)},1520L${f(540-q*600)},1140L${f(540-q*770)},760L${f(540-q*600)},380Z`,col);
  case'tilt':return full('M0,0H2600V-2600H0Z',-40,1960,1,L(-92,0,q)).replace('M0,0H2600V-2600H0Z','M0,0V-2700H-2700V0Z').replace(/rotate\([^)]*\)/,`rotate(${f(L(0,92,q))})`);
  case'ring':return O(L(355,505,q),L(600,900,q),q*1500,col);
