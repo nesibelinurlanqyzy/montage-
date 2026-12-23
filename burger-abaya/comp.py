@@ -17,6 +17,9 @@ def logo(im,f):
 def frame(f):
     a=cv2.imread(f'{SRC}/{f:04d}.png').astype(np.float32)/255;a=cv2.resize(a,(W,H),interpolation=cv2.INTER_LANCZOS4)
     b=cv2.GaussianBlur(a,(0,0),1.6);a=np.clip(a+.55*(a-b),0,1)
+    if f<210: # от өзегі жасыл емес, жылы алтын болсын
+        q=cv2.GaussianBlur(cv2.resize(a,(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),4);q=cv2.resize(q,(W,H));w=(ss(.70,.92,q[...,1]/(q[...,2]+.02))*ss(.25,.45,q[...,1])).astype(np.float32)[...,None]
+        t=a.copy();t[...,2]=np.maximum(a[...,2],a[...,1]*1.32);t[...,0]=np.minimum(a[...,0],a[...,1]*.42);a=np.clip(a*(1-w)+t*w,0,1)
     h=cv2.resize(np.maximum(cv2.resize(a,(W//4,H//4),interpolation=cv2.INTER_AREA)-.62,0),None,fx=1,fy=1);h=cv2.resize(cv2.GaussianBlur(h,(0,0),11),(W,H));a=1-(1-a)*(1-np.clip(h*.42,0,1))
     a=a*VIG;a=a+.055*(a*a*(3-2*a)-a)*2
     if 206<=f<=213: a=a*(1-.55*np.exp(-((f-209.5)/1.6)**2))
