@@ -40,7 +40,7 @@ export function studioEnv(renderer, mode) {
 /* ---------- materials ---------- */
 // Lit surfaces pick up white light and drift to coral, so brand oranges are pre-shifted and get a little self-light.
 const LIT = {'#FF5500': '#FF6400', '#FF7900': '#FF8A0A', '#FFB347': '#FFB740'};
-const warm = (c, k = 0.16) => (LIT[c] ? {color: LIT[c], emissive: c, emissiveIntensity: k, specularColor: '#FF9A30', specularIntensity: 0.5} : {color: c});
+const warm = (c, k = 0.16) => (LIT[c] ? {color: LIT[c], emissive: c, emissiveIntensity: k, specularColor: '#FF9A30', specularIntensity: 0.5} : /^#fff(fff)?$/i.test(c) ? {color: c, emissive: '#ffffff', emissiveIntensity: 0.2} : {color: c});
 export const mat = {
   gloss: (c, o = {}) => new THREE.MeshPhysicalMaterial({...warm(c), roughness: 0.28, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 0.85, ...o}),
   chrome: (o = {}) => new THREE.MeshPhysicalMaterial({color: '#f1efed', roughness: 0.09, metalness: 1, envMapIntensity: 1.15, ...o}),
@@ -87,6 +87,11 @@ export function panel(w, h, d, r, tex, body = mat.chrome(), inset = 0.05) {
   return g;
 }
 
+/* Letter faces: exact brand gradient with a travelling light streak; the bevels stay real chrome */
+export const faceMat = (lo, hi, h) => new THREE.ShaderMaterial({uniforms: {lo: {value: col(lo)}, hi: {value: col(hi)}, h: {value: h}, s: {value: -9}},
+  vertexShader: 'varying vec3 p; varying vec3 n; varying float ly; void main(){ ly=position.y; vec4 w=modelMatrix*vec4(position,1.); p=w.xyz; n=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*w; }',
+  fragmentShader: `varying vec3 p; varying vec3 n; varying float ly; uniform vec3 lo,hi; uniform float h,s; void main(){ float y=clamp(ly/h+.5,0.,1.); vec3 c=mix(lo,hi,smoothstep(.1,1.,y)*.85);
+    float d=p.x+p.y*.45-s+n.x*5.; c+=vec3(1.,.8,.45)*(exp(-d*d*3.)*.9+exp(-(d-.75)*(d-.75)*30.)*.5); c+=vec3(1.,.6,.2)*.16*smoothstep(.0,.03,.5-abs(y-.62)*1.)*step(.62,y); c*=.55+.45*clamp(n.z,0.,1.); gl_FragColor=vec4(c,1.); }`});
 /* 3D letters: returns group with .letters[] each pivoted at its own centre */
 export function text3D(str, {size = 2, depth = 0.55, bevel = 0.05, front, side, track = -0.03} = {}) {
   const g = new THREE.Group(); g.letters = []; let x = 0; const res = fontData.resolution;
@@ -202,7 +207,7 @@ export class Stage {
     const rt = (w, h, s = 0) => new THREE.WebGLRenderTarget(w, h, {type: THREE.HalfFloatType, samples: s, depthBuffer: s > 0});
     this.rt = rt(W, H, 4); this.acc = rt(W, H); this.b = [rt(W / 4, H / 4 | 0), rt(W / 4, H / 4 | 0), rt(W / 10, H / 10), rt(W / 10, H / 10)];
     this.qs = new THREE.Scene(); this.qm = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.qm.frustumCulled = false; this.qs.add(this.qm); this.qc = new THREE.Camera();
-    this.mAdd = fsq('uniform sampler2D m; uniform float k; void main(){gl_FragColor=min(texture2D(m,vUv),vec4(12.))*k;}', {m: {value: null}, k: {value: 1}}, {blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation, transparent: true});
+    this.mAdd = fsq('uniform sampler2D m; uniform float k; void main(){gl_FragColor=min(texture2D(m,vUv),vec4(3.))*k;}', {m: {value: null}, k: {value: 1}}, {blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation, transparent: true});
     this.mBr = fsq('uniform sampler2D m; void main(){vec3 c=vec3(0.); for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,mod(float(i),2.)*2.-1.)/vec2(1080.,1350.); c+=min(texture2D(m,vUv+o).rgb,vec3(6.));} c*=.25; float p=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*smoothstep(1.02,1.7,p),1.);}', {m: {value: null}});
     this.mBl = fsq('uniform sampler2D m; uniform vec2 d; void main(){vec4 s=vec4(0.); float w=0.; for(int i=-6;i<=6;i++){float k=exp(-float(i*i)/16.); s+=texture2D(m,vUv+d*float(i))*k; w+=k;} gl_FragColor=s/w;}', {m: {value: null}, d: {value: new THREE.Vector2()}});
     this.mOut = fsq(`uniform sampler2D m,b0,b1; uniform float bl,ca,fl,seed,vig;
@@ -215,7 +220,7 @@ export class Stage {
       c+=(h(gl_FragCoord.xy+seed)-.5)*.018; gl_FragColor=vec4(c,1.);}`, {m: {value: null}, b0: {value: null}, b1: {value: null}, bl: {value: 0.5}, ca: {value: 0}, fl: {value: 0}, seed: {value: 0}, vig: {value: mode === 'black' ? 0.35 : 0}});
   }
   ribbon(t, dur, slide) {
-    const am = [0, 1, 0.8, 0.9, 0.35, 0.4, 0.8, 0.14][slide];
+    const am = [0, 0.3, 0.8, 0.9, 0.35, 0.4, 0.8, 0.14][slide];
     // Both ends are pinned to the same height and slope on every slide, so the ribbon stays continuous while swiping.
     const w = (2 * Math.PI * t) / dur, y0 = -3.3, make = (off, amp, ph) => {
       const pts = [];
@@ -229,10 +234,12 @@ export class Stage {
   }
   quad(m, target) { this.qm.material = m; this.r.setRenderTarget(target); this.r.render(this.qs, this.qc); }
   // seek(t) positions everything; samples > 1 integrates a 180-degree shutter
-  render(t, seek, samples = 1, fps = 30) {
+  // Every sample is also shifted by a sub-pixel, which smooths HDR chrome edges that MSAA alone leaves jagged.
+  render(t, seek, samples = 1, fps = 30, blur = true) {
     const r = this.r; r.setRenderTarget(this.acc); r.setClearColor(0, 1); r.clear();
     for (let i = 0; i < samples; i++) {
-      seek(samples > 1 ? t + ((i + 0.5) / samples - 0.5) * (0.6 / fps) : t);
+      seek(blur ? t + ((i + 0.5) / samples - 0.5) * (0.6 / fps) : t);
+      const jx = ((i + 0.5) / samples - 0.5), jy = ((i * 0.618034 + 0.3) % 1) - 0.5; this.cam.setViewOffset(W, H, jx, jy, W, H); this.bgC.setViewOffset(W, H, jx, jy, W, H);
       const f = this.fx, sh = f.shake;
       this.cam.lookAt(this.look); if (sh) { this.cam.rotateX(Math.sin(t * 91) * sh * 0.01); this.cam.rotateY(Math.cos(t * 77) * sh * 0.01); } this.cam.rotateZ(f.roll);
       this.bgM.uniforms.g.value.set(f.glowX, f.glowY, Math.max(0.05, f.glow));

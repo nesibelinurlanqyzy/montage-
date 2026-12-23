@@ -28,7 +28,7 @@ export const Slide = ({n, notext}) => {
     const {st, seek, S} = api.current, t = frame / fps;
     st.ribbon(t, S.dur, n);
     const fast = (S.blur || []).some(([a, b]) => t >= a && t <= b);
-    st.render(t, seek, fast ? 10 : 1, fps); seek(t);
+    st.render(t, seek, fast ? 10 : 4, fps, fast); seek(t);
     continueRender(handle);
   }, [frame, ready]);
   return (
