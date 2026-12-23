@@ -198,13 +198,13 @@ function outro(t){let s=`<g opacity=".8">${twk(60,5,20,1060,40,1500,seg(t,0,1.5)
 function cover(){let s=`<g opacity=".8">${twk(60,5,20,1060,40,1500,1,1,[C.goldL,C.green3,C.paper],[[60,880,300,830],[250,860,880,1640]])}</g>`+ridge(1)+moon(1,1,500,1130,235);return{bg:C.green,h:svg(s)+`<div class="ti" style="top:330px;font-size:80px;color:#FBF3E6">${titleL(1)}</div>`}}
 // ---------- ауысулар
 function trans(type,p,col){const q=io(p);switch(type){
- case'star':return G(505,1130,q*75,q*36,P(star5(24),col,col,4));
+ case'star':return G(505,1130,q*125,q*36,P(star5(24),col,col,4));
  case'rug':{const y=L(-80,2000,q);return RR(-10,-20,1100,y+20,0,col)+RR(-20,y-34,1120,68,34,C.green2)+RR(-20,y-12,1120,10,4,C.goldL)}
  case'page':{const x=L(1180,-260,q),k=Math.sin(p*pi)*170;return P(`M${f(x)},-10Q${f(x-k)},960 ${f(x)},1930H1100V-10Z`,col)+P(`M${f(x)},-10Q${f(x-k)},960 ${f(x)},1930L${f(x+k*.8)},1930Q${f(x-k*.1)},960 ${f(x+k*.8)},-10Z`,C.beige)}
  case'sun':return O(505,L(980,960,q),q*1250,C.gold)+O(505,960,io(seg(p,.25,1))*1250,col);
- case'grain':{let s='';for(let i=0;i<40;i++)s+=E(rnd(i)*1080,rnd(i+9)*1920,q*260,q*150,col,`transform="rotate(${rnd(i)*180} ${rnd(i)*1080} ${rnd(i+9)*1920})"`);return s}
- case'clock':{const an=q*2*pi-pi/2,R=1700,x=505+Math.cos(an)*R,y=800+Math.sin(an)*R;return q>=.999?RR(-10,-10,1100,1940,0,col):P(`M505,800V${800-R}A${R},${R} 0 ${q>.5?1:0},1 ${f(x)},${f(y)}Z`,col)+P(`M505,800L${f(x)},${f(y)}`,'none',C.goldL,12)}
- case'petal':{let s='';for(let j=0;j<8;j++)s+=G(505,570,q*24,j*45,P('M0,0C-26,-30 -22,-74 0,-92C22,-74 26,-30 0,0Z',col));return s}
+ case'grain':{let s=[[0,0],[1080,0],[0,1920],[1080,1920],[0,960],[1080,960]].map(c=>O(c[0],c[1],io(seg(p,.35,1))*620,col)).join('');for(let i=0;i<40;i++)s+=E(rnd(i)*1080,rnd(i+9)*1920,q*430,q*300,col,`transform="rotate(${rnd(i)*180} ${rnd(i)*1080} ${rnd(i+9)*1920})"`);return s}
+ case'clock':{const an=q*2*pi-pi/2,R=1700,x=505+Math.cos(an)*R,y=800+Math.sin(an)*R;return q>=.999?RR(-10,-10,1100,1940,0,col):P(`M505,800V${800-R}A${R},${R} 0 ${q>.5?1:0},1 ${f(x)},${f(y)}Z`,col)+P(`M505,800L${f(x)},${f(y)}`,'none',C.goldL,12*(1-seg(p,.7,.93)))}
+ case'petal':{let s='';for(let j=0;j<8;j++)s+=G(505,570,q*46,j*45,P('M0,0C-26,-30 -22,-74 0,-92C22,-74 26,-30 0,0Z',col));return s}
  case'glow':return O(505,780,q*1500,C.goldL,'opacity=".5"')+O(505,780,io(seg(p,.12,1))*1500,col)}return''}
 function frame(k,t){uid=0;const N=SC.length;let r,tr='',at='dark',ao=1;
  if(k=='cover')r=cover();else if(k==0){r=intro(t);ao=t<1?seg(t,.2,.6):1-seg(t,INTRO-.9,INTRO-.6);if(t>INTRO-.55)tr=svg(trans('star',(t-INTRO+.55)/.5,TH[SC[0].th].bg))}
