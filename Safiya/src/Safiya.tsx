@@ -30,7 +30,7 @@ export type ArmPose = {
 	open?: boolean; // алақан ашық (ишара)
 };
 
-export type Expr = 'smile' | 'calm' | 'happy' | 'soft' | 'surprised';
+export type Expr = 'smile' | 'calm' | 'happy' | 'soft' | 'surprised' | 'sleep';
 
 export type SafiyaProps = {
 	t: number; // секунд (жыпылықтау, тыныс үшін)
@@ -159,6 +159,14 @@ export const Eye: React.FC<{x: number; blink: number; look: number; expr: Expr; 
 			<g transform={`translate(${x} -112)`}>
 				<path d="M -15 4 C -8 -8 8 -8 15 4" fill="none" stroke={C.line} strokeWidth={4.5} strokeLinecap="round" />
 				<path d={`M ${side === 1 ? -15 : 15} 2 L ${side === 1 ? -22 : 22} -2`} stroke={C.line} strokeWidth={3.5} strokeLinecap="round" />
+			</g>
+		);
+	}
+	if (expr === 'sleep') {
+		return (
+			<g transform={`translate(${x} -108)`} fill="none" stroke={C.line} strokeLinecap="round">
+				<path d="M -20 -2 C -10 11 10 11 20 -2" strokeWidth={5} />
+				<path d={`M ${side === 1 ? -20 : 20} -2 L ${side === 1 ? -28 : 28} 3 M ${side === 1 ? -14 : 14} 4 L ${side === 1 ? -20 : 20} 11`} strokeWidth={3.5} />
 			</g>
 		);
 	}

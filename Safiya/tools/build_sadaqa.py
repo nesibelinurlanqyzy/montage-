@@ -6,9 +6,9 @@
 import argparse, json, re, subprocess, sys
 import numpy as np
 FPS, SR, LEAD, TAIL = 30, 44100, 0.2, 1.6
-ap = argparse.ArgumentParser(); ap.add_argument('--estimate', action='store_true'); ap.add_argument('--words'); ap.add_argument('--audio')
-a = ap.parse_args()
-sc = json.load(open('sadaqa_script.json')); segs = sc['segments']
+ap = argparse.ArgumentParser(); ap.add_argument('--estimate', action='store_true'); ap.add_argument('--words'); ap.add_argument('--audio'); ap.add_argument('--name', default='sadaqa'); ap.add_argument('--tail', type=float, default=TAIL)
+a = ap.parse_args(); TAIL = a.tail
+sc = json.load(open(f'{a.name}_script.json')); segs = sc['segments']
 tok = [(i, w) for i, s in enumerate(segs) for w in s['text'].split()]
 norm = lambda s: re.sub(r'[^\w]', '', s.lower())
 if a.estimate:
@@ -61,12 +61,12 @@ y = np.concatenate(out); dur = wout[-1]['end'] + TAIL
 y = np.concatenate([y, np.zeros(max(0, int(dur * SR) - len(y)), np.float32)])[:int(dur * SR)]
 nf = int(np.ceil(dur * FPS)); amp = [0.0] * nf
 if a.audio:
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11', '-ar', '48000', 'public/audio/sadaqa.wav'], input=(np.clip(y, -1, 1) * 32767).astype(np.int16).tobytes(), check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11', '-ar', '48000', f'public/audio/{a.name}.wav'], input=(np.clip(y, -1, 1) * 32767).astype(np.int16).tobytes(), check=True)
     v = np.array([np.sqrt(np.mean(y[int(f * SR / FPS):int((f + 1) * SR / FPS)] ** 2) + 1e-12) for f in range(nf)])
     ref = np.percentile(v[v > .005], 90); amp = [round(float(z), 3) for z in np.clip((v - .01) / (ref - .01), 0, 1)]
 else:
     for w in wout:
         for f in range(int(w['start'] * FPS), min(nf, int(w['end'] * FPS))): amp[f] = round(.35 + .45 * abs(np.sin((f - int(w['start'] * FPS)) * .9)), 3)
-json.dump({'duration': round(dur, 3), 'audio': 'audio/sadaqa.wav' if a.audio else None, 'words': wout, 'segments': sout, 'amp': amp}, open('src/sadaqa/timing.json', 'w'), ensure_ascii=False)
+json.dump({'duration': round(dur, 3), 'audio': f'audio/{a.name}.wav' if a.audio else None, 'words': wout, 'segments': sout, 'amp': amp}, open(f'src/{a.name}/timing.json', 'w'), ensure_ascii=False)
 for s, n in zip(sout, sout[1:] + [{'from': dur}]): print(s['id'], s['from'], '→', round(n['from'] - s['from'], 2), 'с')
 print('барлығы', round(dur, 2))
