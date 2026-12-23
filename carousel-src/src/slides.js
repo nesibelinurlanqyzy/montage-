@@ -100,7 +100,7 @@ BUILD[3] = async ({st, tl, dom, S}) => {
   const nubs = [...Array(12)].map((_, i) => { const b = box(0.34, 0.5, 0.42, 0.1, i % 3 ? mat.chrome() : mat.candy(C.B)); const a = (i / 12) * 2 * PI; b.position.set(cos(a) * 3.0, sin(a) * 3.0, 0); b.rotation.z = a - PI / 2; return b; }); const NR = group(...nubs); G.add(NR);
   const pod = new THREE.Group(); pod.position.set(0, -3.66, 1.6); const cyl = (r, h, m) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 96), m); c.receiveShadow = c.castShadow = true; return c; }; const top = cyl(1.85, 0.3, mat.gloss('#111', {roughness: 0.12})); pod.add(top); const pr = torus(1.86, 0.06, mat.glow(C.B, 1.3)); pr.rotation.x = PI / 2; pod.add(pr); const low = cyl(2.15, 0.22, mat.chrome()); low.position.y = -0.26; pod.add(low); scene.add(pod);
   const m = mascot(), MG = group(m); scene.add(MG);
-  const mats = [mat.candy(C.O), mat.chrome(), mat.gloss('#fff'), mat.candy(C.L)];
+  const mats = [mat.candy(C.O), mat.chrome({roughness: 0.42, envMapIntensity: 0.6, clearcoat: 0}), mat.gloss('#fff'), mat.candy(C.L)];
   const cone = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.05, 64), mats[3]); cone.castShadow = true;
   const ob = [[ball(0.6, mats[0]), -3.75, 0.7, 1.2], [box(0.95, 0.95, 0.95, 0.17, mats[1]), 3.95, 1.2, 1.0], [torus(0.45, 0.2, mats[2]), -3.85, -2.35, 2.0], [cone, 3.75, -2.75, 1.8]].map(([o, x, y, z]) => { const g = group(o); scene.add(g); g.u = [x, y, z]; return g; });
   const kick = ball(0.42, mat.candy(C.O)); const band = torus(0.42, 0.045, mat.chrome()); const K = group(kick, band); scene.add(K);
@@ -170,7 +170,7 @@ BUILD[4] = async ({st, tl, dom, S}) => {
     pcs.forEach((g, i) => { const p = s.p[i].p, u = g.u, f = u.from; g.visible = p > 0.003; const hov = i > 3 ? 0.42 * Math.max(0, sin(clamp(s.hot * 3 - (i - 4) * 0.7) * PI)) : i === 2 ? 0.12 * sin(t * 4) * s.tilt + 0.1 * s.tilt : 0; g.position.set(lerp(f[0], u.x, p), lerp(f[1], u.y, p), 0.19 + (i === 1 ? -0.03 : 0.08) + (1 - p) * f[2] + sin(p * PI) * 1.4 + hov + s.tilt * (i === 1 ? 0.06 : 0.16)); g.rotation.set((1 - p) * (i % 2 ? 2.2 : -1.9), (1 - p) * (i % 3 ? -2.4 : 2), (1 - p) * (i - 3) * 0.4); });
     cp.scale.setScalar(Math.max(S0, s.cup * 1.02)); cp.visible = s.cup > 0.01; cp.rotation.set(0.5, -0.5 + 0.3 * sin(w * 3 * t), 0.07 * sin(w * 4 * t)); cp.position.z = 1.2 + 0.4 * s.tilt; steam.forEach((b, i) => { const p = (t * 0.6 + i / 3) % 1; b.position.set(cp.position.x + (i - 1) * 0.28 + 0.12 * sin(p * 6 + i), cp.position.y + 0.8 + p * 1.0, 1.7 + 0.4 * s.tilt); b.material.opacity = 0.55 * sin(p * PI) * clamp(s.cup); });
     const tt = s.tilt; G.rotation.set(-0.1 * tt + 0.02 * sin(w * 2 * t), (-0.30 * tt) * cos(clamp((t - 5.2) / 2.4) * PI) + 0.03 * sin(w * t), 0.015 * tt); G.position.y = -0.35 + 0.05 * sin(w * 2 * t); G.scale.setScalar(1 - 0.02 * tt);
-    sh.position.set(0.2, lerp(-1.0, -1.1, s.br), -1.6); sh.scale.set(1, lerp(0.32, 1, s.br), 1); ring.set(s.ring, 4); bu.set(s.b); fx.bloom = 0.15; cam.position.set(0.4 * sin(w * t), 0, CAM_Z);
+    sh.position.set(0.2, lerp(-1.0, -1.1, s.br), -1.6); sh.scale.set(1, lerp(0.32, 1, s.br), 1); ring.set(s.ring, 4); bu.set(s.b); fx.bloom = 0; cam.position.set(0.4 * sin(w * t), 0, CAM_Z);
   };
 };
 
