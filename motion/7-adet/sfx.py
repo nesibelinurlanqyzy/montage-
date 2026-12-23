@@ -56,16 +56,19 @@ def paper(d,g0=1):  # парақ сыбдыры
     n=int(d*SR);t=np.linspace(0,1,n);x=bp(R.normal(size=n),1600,9000)*np.sin(np.pi*t)**1.4*(.55+.45*np.abs(np.sin(t*31+3*np.sin(t*9))))
     return nrm(x+.5*np.pad(grains(d*.9,int(60*d),2500,9000),(0,n))[:n]*abs(x).max())
 def tick(f=2300):return wood(f,.045)
+# --- бүкіл видео бойы үзілмейтін нәзік табиғат фоны
+PRE=.4
+put(0,breeze(T),.05);put(0,nrm(bp(R.normal(size=int(T*SR)),500,2400)*(.6+.4*np.sin(2*np.pi*t_(T)/5.3))),.012)
 # --- бастапқы
 put(0,crickets(IN),.028);put(0,breeze(IN),.07)
 put(.05,whoosh(.8,250,900),.16);put(.3,tone(659.3,1.6,3),.08)
-for i in range(7):put(1.5+i*.2,tone(PEN[i],1.1,5.5,((1,1),(3,.1))),.085,(i-3)*.13)
+for i in range(7):put(1.05+i*.2,tone(PEN[i],1.1,5.5,((1,1),(3,.1))),.085,(i-3)*.13)
 put(IN-.62,whoosh(.75,300,1700),.26)
 g0=IN
 for i,s in enumerate(SC):
-    tB=g0+s['tB'];k=i+1
+    r0=g0;g0=g0-PRE;tB=g0+s['tB'];k=i+1
     B=lambda p:tB+p*2.3
-    a=lambda p:g0+.05+p*1.2
+    a=lambda p:g0+p*1.15
     put(g0+.12,tone(PEN[i],1.2,5,((1,1),(3,.1))),.075)      # прогресс жұлдызы жанады
     put(tB,whoosh(.55,400,1100),.09)
     put(g0+s['tK']+.03,wood(620,.08),.10);put(g0+s['tV']-.08,paper(.42),.075)
@@ -105,9 +108,10 @@ for i,s in enumerate(SC):
         for j in range(16):put(a(.02+j*.06),wood(1050+R.uniform(-90,90),.05),.09,(j%5-2)*.15)
         for j in range(int(s['dur']/.36)-4):put(tB+.2+j*.36,wood(980+R.uniform(-70,70),.05),.075,.1)
         put(B(.1),whoosh(1.6,250,800),.12);put(B(.3),tone(523.3,2.6,1.9),.08);put(B(.5),tone(784,2.4,2.1),.06);spark(B(.55),6,.2,.04)
-    e=g0+s['tE'];L_=[noise(.65,250,1600,.5),paper(.7),whoosh(.7,300,1200),grains(.5,120,1800,7000),whoosh(.65,500,1700),whoosh(.6,400,1500),whoosh(.8,250,1000)][i]
+    g0=r0;e=g0+s['tE'];L_=[noise(.65,250,1600,.5),paper(.7),whoosh(.7,300,1200),grains(.5,120,1800,7000),whoosh(.65,500,1700),whoosh(.6,400,1500),whoosh(.8,250,1000)][i]
     put(e-.05,L_,.20);put(e,whoosh(.55,350,1100),.10);g0+=s['dur']
 # --- соңғы
+g0-=PRE
 put(g0,crickets(OUT),.028);put(g0,breeze(OUT),.075)
 for i in range(7):put(g0+.55+i*.11,whoosh(.4,900,2200),.045,(i-3)*.13);put(g0+1.05+i*.13,tone(PEN[i],1.3,4.5,((1,1),(3,.1))),.07,(i-3)*.13)
 put(g0+.3,whoosh(1.5,220,800),.18);put(g0+1.9,tone(523.3,3,1.6),.09);put(g0+1.95,tone(784,3,1.8),.06)

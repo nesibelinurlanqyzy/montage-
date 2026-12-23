@@ -12,5 +12,5 @@ const wc=s=>s.split(/\s+/).filter(w=>/[а-яәғқңөұүһі]/i.test(w)).lengt
 const INTRO=4.5,OUTRO=7.5,TARGET=55,BASE=4.4,N=SC.length;
 const W=SC.map(s=>wc(s.q)+wc(s.v)+wc(s.k)),per=(TARGET-BASE*N)/W.reduce((a,b)=>a+b,0);
 // ретi: әдет атауы → кеңес → дәлел → ауысу
-SC.forEach((s,i)=>{s.dur=Math.round((BASE+W[i]*per)*2)/2;s.tE=s.dur-.45;s.tB=+(.9+wc(s.q)*.12).toFixed(1);s.tK=+(s.tB+.4).toFixed(2);s.tV=+(s.tK+.7+wc(s.k)*.1).toFixed(1)});
+SC.forEach((s,i)=>{s.dur=Math.round((BASE+W[i]*per)*2)/2;s.tE=s.dur-.45;s.tB=+(.75+wc(s.q)*.12).toFixed(1);s.tK=+(s.tB+.4).toFixed(2);s.tV=+(s.tK+.7+wc(s.k)*.1).toFixed(1)});
 if(typeof module!=='undefined')module.exports={SC,INTRO,OUTRO};

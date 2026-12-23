@@ -172,11 +172,11 @@ const verseHTML=(v,p)=>{let note=false;const w=('«'+v+'»').split(' ');return w
 const svg=c=>`<svg width="1080" height="1920" viewBox="0 0 1080 1920" style="position:absolute;inset:0">${c}</svg>`;
 // фон: әр кадрда нәзік түнгі белгілер
 const bgd=(i,t)=>{const d=SC[i].th=='dark';return`<g opacity="${d?.55:.4}">`+twk(34,60+i*7,30,1050,50,1870,1,t,d?[C.goldL,C.green3]:[C.gold,C.beigeD],[[55,965,215,1600]])+'</g>'};
-function scene(i,t){const s=SC[i],th=TH[s.th],a=seg(t,.05,1.25),b=seg(t,s.tB,s.tB+2.3),m=io(seg(t,s.tB,s.tB+.65)),L1=s.lay==1;
+function scene(i,t){const s=SC[i],th=TH[s.th],a=seg(t,0,1.15),b=seg(t,s.tB,s.tB+2.3),m=io(seg(t,s.tB,s.tB+.65)),L1=s.lay==1;
  const iy=L(1030,L1?800:570,m),is=L(1,.86,m),qy=L1?L(385,350,m):(m<.5?L(385,350,m*2):L(872,840,m*2-1)),qs=L1?L(1.36,1,m):(m<.5?1.36:1),qo=L1?1:(m<.5?1-seg(m,0,.3):seg(m,.7,1));
- let v=svg(`<g opacity="${seg(t,0,.3)}">${bgd(i,t)}</g>`+G(505,iy,is,0,panel(i,a,b)+IL[i](a,b,t),seg(t,0,.22))+stars(i,seg(t,.1,.7),s.th,i==0?seg(t,0,.35):1));
+ let v=svg(`<g opacity="${seg(t,0,.3)}">${bgd(i,t)}</g>`+G(505,iy,is,0,panel(i,a,b)+IL[i](a,b,t),seg(t,0,.12))+stars(i,seg(t,.1,.7),s.th,i==0?seg(t,0,.35):1));
  v+=`<div class="num" style="left:730px;top:${qy-22}px;color:${th.num};opacity:${seg(m,.7,1).toFixed(2)}">${String(i+1).padStart(2,'0')}</div>`;
- v+=`<div class="q" style="opacity:${qo.toFixed(2)};top:${qy}px;color:${th.ink};transform:scale(${qs.toFixed(3)})">${words(s.q,seg(t,.1,.8))}</div>`;
+ v+=`<div class="q" style="opacity:${qo.toFixed(2)};top:${qy}px;color:${th.ink};transform:scale(${qs.toFixed(3)})">${words(s.q,seg(t,.02,.6))}</div>`;
  const cp=out(seg(t,s.tV-.1,s.tV+.4)),vp=seg(t,s.tV+.05,s.tV+.95),kp=seg(t,s.tK,s.tK+.7);
  v+=`<div class="col"><div class="tip" style="color:${th.ink}"><svg width="66" height="66" viewBox="-33 -33 66 66">${O(0,0,33*back(seg(kp,0,.4)),C.gold)}${G(0,1,back(seg(kp,.2,.6)),0,P(star5(15),C.paper,C.paper,3))}</svg><div>${words(s.k,kp)}</div></div>`;
  v+=`<div class="card" style="opacity:${seg(t,s.tV-.1,s.tV+.15)};clip-path:inset(0 ${f((1-cp)*100)}% 0 0 round 34px);background:${th.card}"><div class="v"${s.vs?` style="font-size:${s.vs}px"`:""}>${verseHTML(s.v,vp)}</div><div class="src" style="opacity:${seg(vp,.7,1)}"><b>${s.s}</b>${s.x?'<i>үзінді</i>':''}</div></div></div>`;
@@ -184,7 +184,7 @@ function scene(i,t){const s=SC[i],th=TH[s.th],a=seg(t,.05,1.25),b=seg(t,s.tB,s.t
 // ---------- түнгі көрініс (бастапқы / соңғы / обложка)
 const ridge=(p)=>P('M-20,1700Q160,1610 330,1668T700,1640T1100,1680V1940H-20Z',C.green2,'none',0,`transform="translate(0 ${f((1-p)*330)})"`)+`<g transform="translate(60 ${f(135+(1-p)*400)})">`+P('M620,1800V1668Q620,1656 632,1656H660Q664,1574 745,1536Q826,1574 830,1656H858Q870,1656 870,1668V1800Z','#17362C')+P('M745,1536V1506','none',C.gold,5)+cres(745,1488,15,.9,C.gold,-60)+[-1,1].map(z=>P(`M${745+z*170-17},1800V1548L${745+z*170},1508L${745+z*170+17},1548V1800Z`,'#17362C')).join('')+P('M-120,1770Q250,1700 520,1756T1100,1740V1940H-120Z','#17362C')+'</g>';
 const HP=[[165,300],[295,455],[420,255],[560,395],[690,262],[815,430],[930,300]];
-function intro(t){const z=seg(t,INTRO-.6,INTRO);let s=glow(505,980,L(100,520,out(seg(t,.2,1.4))),.55)+`<g opacity=".7">${twk(40,5,20,1060,40,1560,seg(t,0,1.6),t,[C.goldL,C.green3,C.paper],[[60,800,290,770],[230,780,860,1600]])}</g>`+ridge(out(seg(t,.1,1)));
+function intro(t){const z=seg(t,INTRO-.15,INTRO+.45);let s=glow(505,980,L(100,520,out(seg(t,.2,1.4))),.55)+`<g opacity=".7">${twk(40,5,20,1060,40,1560,seg(t,0,1.6),t,[C.goldL,C.green3,C.paper],[[60,800,290,770],[230,780,860,1600]])}</g>`+ridge(out(seg(t,.1,1)));
  // ай әлі тумаған: үзік контур, оның бойында жеті өшулі жұлдыз; біртіндеп жанады
  s+=O(505,1130,250*back(seg(t,.1,.8)),'none',`stroke="${C.green3}" stroke-width="4" stroke-dasharray="2 16" stroke-linecap="round"`)+cres(505,1130,206*back(seg(t,.3,1)),.0+.12*io(seg(t,1.4,3.6)),C.goldL);
  for(let k=0;k<7;k++){const an=(k*360/7-90+t*5)*pi/180,x=505+Math.cos(an)*250,y=1130+Math.sin(an)*250,o=seg(t,1.5+k*.2,1.9+k*.2),q=back(seg(t,.35+k*.06,.8+k*.06));if(o>0)s+=glow(x,y,90*back(o));s+=G(x,y,q,0,P(star5(30),C.green,C.green3,4))+(o>0?G(x,y,back(o)*1.15,(1-o)*-120,P(star5(31),C.goldL,C.goldL,5)):'')}
@@ -193,21 +193,27 @@ const titleL=p=>`<div>${words('Рамазанға дейін',seg(p,0,.35))}</di
 function moon(t,p,cx,cy,R){let s=glow(cx,cy,R*2.3*out(p),1.1)+[0,1].map(i=>O(cx,cy,R*(1.35+i*.32)*out(seg(p,.2,1)),'none',`stroke="${C.goldL}" stroke-width="2.5" opacity="${.3-i*.12}" stroke-dasharray="2 14" stroke-linecap="round"`)).join('');s+=cres(cx,cy,R*back(seg(p,0,.5)),io(seg(p,.15,1)),C.goldL);
  for(let k=0;k<7;k++){const an=(-78+k*26)*pi/180,q=st(seg(p,.25,1),k,7,.5),x=L(sx(k),cx+R*.1+Math.cos(an)*R*1.3,io(q)),y=L(sy(k),cy+Math.sin(an)*R*1.2,io(q))-Math.sin(q*pi)*60;s+=glow(x,y,60,1)+G(x,y,L(1,1.25,q)*(1+.07*Math.sin(t*3+k)),q*144,P(star5(21),C.goldL,C.goldL,4))}return s}
 function outro(t){let s=`<g opacity=".8">${twk(60,5,20,1060,40,1500,seg(t,0,1.5),t,[C.goldL,C.green3,C.paper],[[60,960,920,1600],[250,800,370,820]])}</g>`+ridge(out(seg(t,.1,1.1)))+moon(t,seg(t,.1,2),470,590,205);
- const x=words('«Рамазанға дайындық айды күтуден емес, өзіңді өзгертуден басталады»',seg(t,1.1,2.8)),y=words('«Сақтап қой. Бүгіннен баста»',seg(t,4.1,4.9));
+ const x=words('«Рамазанға дайындық айды күтуден емес, өзіңді өзгертуден басталады»',seg(t,.85,2.5)),y=words('«Сақтап қой. Бүгіннен баста»',seg(t,4.1,4.9));
  return{bg:C.green,h:svg(s)+`<div class="ti" style="top:955px;font-size:62px;line-height:1.2;color:#FBF3E6">${x}</div><div class="ti" style="top:1345px;font-size:53px;color:${C.goldL}">${y}</div>`}}
 function cover(){let s=`<g opacity=".8">${twk(60,5,20,1060,40,1500,1,1,[C.goldL,C.green3,C.paper],[[60,880,300,830],[250,860,880,1640]])}</g>`+ridge(1)+moon(1,1,500,1130,235);return{bg:C.green,h:svg(s)+`<div class="ti" style="top:330px;font-size:80px;color:#FBF3E6">${titleL(1)}</div>`}}
 // ---------- ауысулар
+// PRE: келесі кадр ауысу аяқталғанша осынша секунд бұрын қозғала бастайды
+const PRE=.4;let MK=false;const dc=c=>MK?'#000':c;
 function trans(type,p,col){const q=io(p);switch(type){
  case'star':return G(505,1130,q*125,q*36,P(star5(24),col,col,4));
- case'rug':{const y=L(-80,2000,q);return RR(-10,-20,1100,y+20,0,col)+RR(-20,y-34,1120,68,34,C.green2)+RR(-20,y-12,1120,10,4,C.goldL)}
- case'page':{const x=L(1180,-260,q),k=Math.sin(p*pi)*170;return P(`M${f(x)},-10Q${f(x-k)},960 ${f(x)},1930H1100V-10Z`,col)+P(`M${f(x)},-10Q${f(x-k)},960 ${f(x)},1930L${f(x+k*.8)},1930Q${f(x-k*.1)},960 ${f(x+k*.8)},-10Z`,C.beige)}
- case'sun':return O(505,L(980,960,q),q*1250,C.gold)+O(505,960,io(seg(p,.25,1))*1250,col);
+ case'rug':{const y=L(-80,2000,q);return RR(-10,-20,1100,y+20,0,col)+RR(-20,y-34,1120,68,34,dc(C.green2))+RR(-20,y-12,1120,10,4,dc(C.goldL))}
+ case'page':{const x=L(1180,-260,q),k=Math.sin(p*pi)*170;return P(`M${f(x)},-10Q${f(x-k)},960 ${f(x)},1930H1100V-10Z`,col)+P(`M${f(x)},-10Q${f(x-k)},960 ${f(x)},1930L${f(x+k*.8)},1930Q${f(x-k*.1)},960 ${f(x+k*.8)},-10Z`,dc(C.beige))}
+ case'sun':return O(505,L(980,960,q),q*1250,dc(C.gold))+O(505,960,io(seg(p,.25,1))*1250,col);
  case'grain':{let s=[[0,0],[1080,0],[0,1920],[1080,1920],[0,960],[1080,960]].map(c=>O(c[0],c[1],io(seg(p,.35,1))*620,col)).join('');for(let i=0;i<40;i++)s+=E(rnd(i)*1080,rnd(i+9)*1920,q*430,q*300,col,`transform="rotate(${rnd(i)*180} ${rnd(i)*1080} ${rnd(i+9)*1920})"`);return s}
- case'clock':{const an=q*2*pi-pi/2,R=1700,x=505+Math.cos(an)*R,y=800+Math.sin(an)*R;return q>=.999?RR(-10,-10,1100,1940,0,col):P(`M505,800V${800-R}A${R},${R} 0 ${q>.5?1:0},1 ${f(x)},${f(y)}Z`,col)+P(`M505,800L${f(x)},${f(y)}`,'none',C.goldL,12*(1-seg(p,.7,.93)))}
+ case'clock':{const an=q*2*pi-pi/2,R=1700,x=505+Math.cos(an)*R,y=800+Math.sin(an)*R;return q>=.999?RR(-10,-10,1100,1940,0,col):P(`M505,800V${800-R}A${R},${R} 0 ${q>.5?1:0},1 ${f(x)},${f(y)}Z`,col)+P(`M505,800L${f(x)},${f(y)}`,'none',dc(C.goldL),12*(1-seg(p,.7,.93)))}
  case'petal':{let s='';for(let j=0;j<8;j++)s+=G(505,570,q*46,j*45,P('M0,0C-26,-30 -22,-74 0,-92C22,-74 26,-30 0,0Z',col));return s}
- case'glow':return O(505,780,q*1500,C.goldL,'opacity=".5"')+O(505,780,io(seg(p,.12,1))*1500,col)}return''}
+ case'glow':return O(505,780,q*1500,dc(C.goldL),'opacity=".5"')+O(505,780,io(seg(p,.12,1))*1500,col)}return''}
 function frame(k,t){uid=0;const N=SC.length;let r,tr='',at='dark',ao=1;
- if(k=='cover')r=cover();else if(k==0){r=intro(t);ao=t<1?seg(t,.2,.6):1-seg(t,INTRO-.9,INTRO-.6);if(t>INTRO-.55)tr=svg(trans('star',(t-INTRO+.55)/.5,TH[SC[0].th].bg))}
- else if(k==N+1)r=outro(t);
- else{const s=SC[k-1];r=scene(k-1,t);at=s.th;if(k==1)ao=seg(t,0,.4);if(t>s.tE){const p=(t-s.tE)/(s.dur-s.tE),nt=k<N?SC[k].th:'dark',hf=p>.5?nt:s.th;at=hf;tr=svg(trans(s.tr,p,TH[nt].bg)+stars(k-1,1,hf))}}
+ const next=(type,p,left)=>{ // left: кадр аяғына дейінгі уақыт
+  const nt=k<N?SC[k].th:'dark',u=PRE-left;let h=svg(trans(type,p,TH[nt].bg));if(u<0)return h+(k>0?svg(stars(k-1,1,p>.5?nt:SC[k-1].th)):'');
+  MK=true;const m=trans(type,p,'#fff');MK=false;const nx=k<N?scene(k,u):outro(u);
+  return h+(k>0?svg(stars(k-1,1,SC[k-1].th)).replace('<svg ','<svg data-o="1" '):'')+svg(`<mask id="mk" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920">${m}</mask>`)+`<div style="position:absolute;inset:0;mask:url(#mk);-webkit-mask:url(#mk);background:${nx.bg}">${nx.h}</div>`};
+ if(k=='cover')r=cover();else if(k==0){r=intro(t+.45);const z=t-INTRO+.6;ao=t>INTRO-PRE?seg(t-INTRO+PRE,.1,.35):1-seg(z,0,.2);if(z>0){tr=next('star',cl(z/.6),INTRO-t);if(t>INTRO-PRE)at=SC[0].th}}
+ else if(k==N+1)r=outro(t+PRE);
+ else{const s=SC[k-1];r=scene(k-1,t+PRE);at=s.th;if(t>s.tE){const p=(t-s.tE)/(s.dur-s.tE);at=p>.5?(k<N?SC[k].th:'dark'):s.th;tr=next(s.tr,p,s.dur-t)}}
  const F=document.getElementById('f');F.style.background=r.bg;F.innerHTML=r.h+tr+`<div class="at" style="${k=='cover'?'width:1080px;':''}color:${TH[at].sub};opacity:${ao}">@nurlanqyzy_nesibeli</div><div class="gr"></div>`+(window.SAFE?'<div class="safe"></div>':'')}
