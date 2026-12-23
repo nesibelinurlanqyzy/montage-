@@ -27,9 +27,17 @@ def card(name,kind,w,h,st,off=0):
         em=m.add('Emission',{0:(1,.76,.48),1:st});sh=m.add('MixShader',{0:m.math('MULTIPLY',m.math('POWER',v,1.25 if PART=='B' else 1.5),.55 if PART=='B' else .26),1:tr.outputs[0],2:em.outputs[0]})
     m.done(sh);o=mesh(name,[(-w/2,0,0),(w/2,0,0),(w/2,0,h),(-w/2,0,h)],[(0,1,2,3)],[(0,0),(1,0),(1,1),(0,1)],m.m,False);o.visible_shadow=False;o.visible_diffuse=False;o['k']=kind;o['off']=off;o['im']=im.name;return o
 def cards(f,L):
-    for o in L:
-        n=212 if o['k']=='fire' else 300;i=(f+o['off'])%(2*n-2);i=i if i<n else 2*n-2-i if o['k']=='steam' else i-n
-        im=bpy.data.images[o['im']];im.filepath=os.path.join(HERE,f"sim/{o['k']}/{i:04d}.png");im.reload()
+    for j,o in enumerate(L):
+        im=bpy.data.images[o['im']];i=f+o['off'];p=lambda k:os.path.join(HERE,f"sim/{o['k']}/{int(k):04d}.png")
+        if o['k']=='steam': i%=598;i=i if i<300 else 598-i;im.filepath=p(i)
+        else:
+            # цикл түйісінде 24 кадрлық жұмсақ ауысу
+            n=212;c=round(i/n);q=i-c*n;i%=n
+            if c>=1 and abs(q)<12:
+                from PIL import Image as PI
+                w=float(ss(-12,12,q));A=PI.open(p(n-1-abs(q) if q>=0 else n+q)).convert('L');T=PI.open(p(abs(q))).convert('L');t=os.path.join(OUT,f'../fx/{f:04d}_{j}.png');PI.blend(A,T,w).save(t);im.filepath=os.path.abspath(t)
+            else: im.filepath=p(i)
+        im.reload()
 def spline(K,f):
     """монотонды тегіс интерполяция (Catmull-Rom)"""
     t=[k[0] for k in K];V=np.array([np.hstack(k[1:]) for k in K],float);i=int(np.clip(np.searchsorted(t,f,'right')-1,0,len(t)-2))

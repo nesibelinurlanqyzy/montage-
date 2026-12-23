@@ -7,12 +7,12 @@ LS=640;L=cv2.imread('tex/logo.png',-1);L=cv2.resize(L,(LS,LS),interpolation=cv2.
 CX,CY=W/2,455
 g=np.random.default_rng(1);GR=[cv2.GaussianBlur(g.normal(size=(H+64,W+64)).astype(np.float32),(0,0),.8) for _ in range(4)]
 def logo(im,f):
-    a=float(ss(520,540,f))
+    a=float(ss(529,540,f))
     if a<=0:return im
-    s=.86+.14*(1-(1-np.clip((f-520)/26,0,1))**3)+.012*np.clip((f-546)/54,0,1);d=np.hypot(xx-CX,yy-CY)
+    s=.86+.14*(1-(1-np.clip((f-529)/16,0,1))**3)+.012*np.clip((f-546)/54,0,1);d=np.hypot(xx-CX,yy-CY)
     im=im*(1-.45*a*np.exp(-(d/470)**2))[...,None];im+=(a*.30*np.exp(-(np.maximum(d-LS*s/2,0)/85)**1.1)*(1-.35*ss(548,585,f)))[...,None]*np.array([.03,.34,.80],np.float32)
     M=np.float32([[s,0,CX-s*LS/2],[0,s,CY-s*LS/2]]);q=cv2.warpAffine(L,M,(W,H),flags=cv2.INTER_AREA if s<1 else cv2.INTER_LINEAR);al=q[...,3:];c=q[...,:3]
-    p=(f-524)/17*1.6-.3;u=((xx-CX)+(yy-CY)*.45)/LS+.5;c=np.minimum(1,c+.20*np.exp(-((u-p)/.07)**2)[...,None])
+    p=(f-534)/15*1.6-.3;u=((xx-CX)+(yy-CY)*.45)/LS+.5;c=np.minimum(1,c+.20*np.exp(-((u-p)/.07)**2)[...,None])
     return im*(1-al*a)+c*al*a
 def frame(f):
     a=cv2.imread(f'{SRC}/{f:04d}.png').astype(np.float32)/255;a=cv2.resize(a,(W,H),interpolation=cv2.INTER_LANCZOS4)
@@ -25,11 +25,11 @@ def frame(f):
     if 206<=f<=213: a=a*(1-.55*np.exp(-((f-209.5)/1.6)**2))
     if f>=462: a=a*(1+.16*np.exp(-(f-462)/3.5))
     a=logo(np.clip(a,0,1),f);n=GR[f%4];o=(f*37%64,f*23%64);lu=a.mean(2);a=a+(n[o[0]:o[0]+H,o[1]:o[1]+W]*.012*(.35+1.3*np.sqrt(np.clip(lu*(1-lu),0,1))))[...,None]
-    a*=float(ss(-1,7,f));return (np.clip(a,0,1)*255+.5).astype(np.uint8)
+    a*=float(ss(-4,5,f));return (np.clip(a,0,1)*255+.5).astype(np.uint8)
 if len(sys.argv)>3:
     for f in map(int,sys.argv[3].split(',')):cv2.imwrite(f'{OUT}_{f:04d}.png',frame(f))
     sys.exit()
-p=subprocess.Popen(f'ffmpeg -y -v error -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r 30 -i - -i sfx/mix.wav -vf scale=out_color_matrix=bt709:out_range=tv,format=yuv420p -c:v libx264 -preset slow -crf 16 -maxrate 26M -bufsize 40M -profile:v high -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 256k -frames:v 600 -t 20 -movflags +faststart {OUT}'.split(),stdin=subprocess.PIPE)
+p=subprocess.Popen(f'ffmpeg -y -v error -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r 30 -i - -i sfx/mix.wav -vf scale=out_color_matrix=bt709:out_range=tv,format=yuv420p -c:v libx264 -preset slow -crf 19 -maxrate 18M -bufsize 30M -profile:v high -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 256k -frames:v 600 -t 20 -movflags +faststart {OUT}'.split(),stdin=subprocess.PIPE)
 from multiprocessing import Pool
 if __name__=='__main__':
     with Pool(3) as P:
