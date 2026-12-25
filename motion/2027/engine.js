@@ -312,7 +312,7 @@ function pause(t){let h='';const fz=seg(t,0,.7),tn=io(seg(t,.75,1.75)),x=L(1200,
  // алдыңғы көрініс қатып қалады да, солғындайды
  if(tn<1){const g=goal(5,SC[5].dur+PRE);h+=`<div style="position:absolute;inset:0;background:${g.bg};filter:saturate(${f(1-fz*.85)})">${g.h}</div>`+svg(`<rect width="1080" height="1920" fill="${C.cream}" opacity="${f(fz*.45)}"/>`)}
  const nx=svg(`<rect width="1080" height="1920" fill="${C.paper}"/>`+page()+glow(505,900,L(200,760,seg(t,1.6,4.5)),.9,C.peachL)+[0,1,2].map(i=>{const y=((t*70+i*620)%1900)-60;return G(L(900,820,i/2)-i*300+Math.sin(t*1.1+i*2)*60,y,1,t*30+i*80,P(leafD(56,18),[C.sage,C.peach,C.lilac][i]),.75)}).join(''))
-  +`<div class="ti" style="top:640px;font-size:114px;line-height:1.14">${words('Ал рухани',seg(t,1.75,2.4))}<br>${words('мақсаттарың',seg(t,2.2,2.8),'it')}<br>${words('ше?',seg(t,2.7,3.2),'pe')}</div>`;
+  +`<div class="ti" style="top:640px;font-size:114px;line-height:1.14">${words('Ал рухани',seg(t,1.4,2.05))}<br>${words('мақсаттарың',seg(t,1.95,2.55),'it')}<br>${words('ше?',seg(t,2.5,3),'pe')}</div>`;
  const D=`M${f(x)},-10Q${f(x-k)},960 ${f(x)},1930H1100V-10Z`;
  h+=tn>=1?nx:tn>0?svg(`<clipPath id="pz"><path d="${D}"/></clipPath>`)+`<div style="position:absolute;inset:0;clip-path:path('${D}')">${nx}</div>`+svg(P(`M${f(x)},-10Q${f(x-k)},960 ${f(x)},1930L${f(x+k*.9)},1930Q${f(x-k*.1)},960 ${f(x+k*.9)},-10Z`,C.sageL)):'';
  return{bg:C.paper,h}}
