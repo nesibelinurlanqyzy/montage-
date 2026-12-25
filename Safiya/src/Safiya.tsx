@@ -218,8 +218,8 @@ export const Mouth: React.FC<{open: number; expr: Expr}> = ({open, expr}) => {
 export const HAIR = '#4A2C1C';
 const HAIR_HI = '#7A4A2E';
 
-export const Head: React.FC<{t: number; mouth: number; tilt: number; turn: number; look: number; expr: Expr; seed: number; kid?: boolean}> = ({t, mouth, tilt, turn, look, expr, seed, kid}) => {
-	const blink = blinkAmount(t, seed);
+export const Head: React.FC<{t: number; mouth: number; tilt: number; turn: number; look: number; expr: Expr; seed: number; kid?: boolean; mad?: number}> = ({t, mouth, tilt, turn, look, expr, seed, kid, mad = 0}) => {
+	const blink = Math.max(blinkAmount(t, seed), mad * 0.2);
 	const fx = turn * 8; // беттің ығысуы
 	const browLift = expr === 'surprised' ? -6 : expr === 'calm' ? 1 : 0;
 	return (
@@ -243,14 +243,15 @@ export const Head: React.FC<{t: number; mouth: number; tilt: number; turn: numbe
 				{/* бет ұшы, ұяң қызару */}
 				<ellipse cx={-42} cy={-84} rx={kid ? 16 : 13} ry={kid ? 9 : 7} fill="#EFA48B" opacity={kid ? 0.6 : 0.45} />
 				<ellipse cx={42} cy={-84} rx={kid ? 16 : 13} ry={kid ? 9 : 7} fill="#EFA48B" opacity={kid ? 0.6 : 0.45} />
+				{mad > 0 ? <path d="M -70 -128 C -70 -82 -46 -46 0 -42 C 46 -46 70 -82 70 -128 C 40 -100 -40 -100 -70 -128 Z" fill="#E2483A" opacity={mad * 0.34} /> : null}
 				{/* қас */}
-				<path d={`M -46 ${-140 + browLift} C -36 ${-148 + browLift} -22 ${-148 + browLift} -12 ${-142 + browLift}`} fill="none" stroke="#5B3A24" strokeWidth={5} strokeLinecap="round" />
-				<path d={`M 46 ${-140 + browLift} C 36 ${-148 + browLift} 22 ${-148 + browLift} 12 ${-142 + browLift}`} fill="none" stroke="#5B3A24" strokeWidth={5} strokeLinecap="round" />
+				<path d={`M -46 ${-140 + browLift - mad * 5} C -36 ${-148 + browLift - mad * 1} -22 ${-148 + browLift + mad * 8} -12 ${-142 + browLift + mad * 15}`} fill="none" stroke="#5B3A24" strokeWidth={5} strokeLinecap="round" />
+				<path d={`M 46 ${-140 + browLift - mad * 5} C 36 ${-148 + browLift - mad * 1} 22 ${-148 + browLift + mad * 8} 12 ${-142 + browLift + mad * 15}`} fill="none" stroke="#5B3A24" strokeWidth={5} strokeLinecap="round" />
 				<Eye x={-29} blink={blink} look={look} expr={expr} side={1} />
 				<Eye x={29} blink={blink} look={look} expr={expr} side={-1} />
 				{/* мұрын */}
 				<path d="M -3 -96 C -6 -88 -2 -84 5 -86" fill="none" stroke={C.skinShade} strokeWidth={3.5} strokeLinecap="round" />
-				<Mouth open={mouth} expr={expr} />
+				{mad > 0.5 && mouth < 0.08 ? <path d="M -15 -58 C -7 -68 7 -68 15 -58" fill="none" stroke={C.lip} strokeWidth={4.5} strokeLinecap="round" /> : <Mouth open={mouth} expr={expr} />}
 			</g>
 			{kid ? (
 				<g>

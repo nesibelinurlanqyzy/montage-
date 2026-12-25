@@ -48,14 +48,14 @@ for i, (s, (b0, e)) in enumerate(zip(segs, rng)):
     if len(chunk) > 2 * f: chunk[:f] *= np.linspace(0, 1, f); chunk[-f:] *= np.linspace(1, 0, f)
     off = pos - c0
     ws = [[x + off, y + off] for x, y in words[b0:e + 1]]
-    frm = 0.0 if i == 0 else max(0, ws[0][0] - LEAD)
+    frm = 0.0 if i == 0 else max(0, ws[0][0] - s.get('lead', LEAD))
     sout.append({'id': s['id'], 'w0': b0, 'w1': e, 'start': round(ws[0][0], 3), 'end': round(ws[-1][1], 3), 'from': round(frm, 3)})
     for (x, y), (_, w) in zip(ws, tok[b0:e + 1]): wout.append({'text': w, 'start': round(x, 3), 'end': round(y, 3), 'kw': norm(w) in set(sc['keywords'])})
     out.append(chunk); pos += len(chunk) / SR
     if i + 1 < len(segs):
         nxt = words[rng[i + 1][0]][0] - cuts[i + 1]          # келесі сөзге дейінгі үнсіздік
-        want = max(s['min'], ws[-1][1] - frm + 0.45)          # көрініс ұзақтығы
-        gap = max(0.0, frm + want + LEAD - nxt - pos)
+        want = max(s['min'], ws[-1][1] - frm + s.get('pad', 0.45))          # көрініс ұзақтығы
+        gap = max(0.0, frm + want + segs[i + 1].get('lead', LEAD) - nxt - pos)
         out.append(np.zeros(int(gap * SR), np.float32)); pos += int(gap * SR) / SR
 y = np.concatenate(out); dur = wout[-1]['end'] + TAIL
 y = np.concatenate([y, np.zeros(max(0, int(dur * SR) - len(y)), np.float32)])[:int(dur * SR)]

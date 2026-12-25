@@ -33,6 +33,8 @@ export type Look = {
 	pin?: string;
 	pajama?: boolean; // ұйқы киімі: крем ою, манжетінде ою, етегі тегіс
 	sock?: boolean;
+	plain?: boolean; // тегіс жемпір: қабырғасыз етек пен манжет
+	orn?: string; // ою түсі
 };
 
 const base = {skin: C.skin, shoe: '#FBF1D8'};
@@ -41,6 +43,8 @@ export const LOOKS: Record<string, Look> = {
 	safiya: {...base, id: 'safiya', safiya: true, hair: HAIR, style: 'braids', top: '#7B2C35', topShade: '#64222B', topDeep: '#4C151D', pants: '#2A3049', pantsShade: '#1F2438', ornament: true, leg: 104, head: 1.3},
 	// Сафияның ұйқы киімі (пайдаланушы суреті): ашық күлгін пижама, крем түсті ою
 	pajama: {...base, id: 'pajama', safiya: true, hair: HAIR, style: 'braids', top: '#C5A0D6', topShade: '#B48DC7', topDeep: '#C5A0D6', pants: '#C5A0D6', pantsShade: '#B48DC7', ornament: true, pajama: true, leg: 104, head: 1.3},
+	// Сафияның көгілдір киімі (safiya_reference_blue.png)
+	blue: {...base, id: 'blue', safiya: true, hair: HAIR, style: 'braids', top: '#9FCDF3', topShade: '#86B9E4', topDeep: '#9FCDF3', pants: '#FFF4DC', pantsShade: '#E8D9B6', shoe: '#FFFFFF', ornament: true, plain: true, orn: '#FFD43F', leg: 104, head: 1.3},
 	aru: {...base, id: 'aru', hair: '#2E1E17', style: 'bob', top: '#7FB7D6', topShade: '#659FC0', topDeep: '#4C84A5', pants: '#5E6B8C', pantsShade: '#4B5674', leg: 100, head: 1.26, pin: '#F2A1B3'},
 	dana: {...base, id: 'dana', hair: '#5A3420', style: 'pony', top: '#F0B95A', topShade: '#DBA142', topDeep: '#B97F27', pants: '#4F7D78', pantsShade: '#3F6661', leg: 102, head: 1.26, pin: '#E0605A'},
 	apa: {...base, id: 'apa', skin: '#EBBE98', hair: '#D9D5CF', style: 'kimeshek', scarf: '#FFFDF6', scarfShade: '#DDD6C6', top: '#2F6F73', topShade: '#265B5F', topDeep: '#1B474A', pants: '#2F6F73', pantsShade: '#265B5F', dress: true, ornament: true, shoe: '#5B3B2A', leg: 108, head: 1.12, old: true},
@@ -140,6 +144,7 @@ export type PersonProps = {
 	look?: number;
 	expr?: Expr;
 	seed?: number;
+	mad?: number; // ашу 0..1 (Сафия)
 	armsFront?: boolean; // қолдар бастың алдында (бетті сипау)
 	rolled?: number; // жең түрулі: білек ашық
 	noShadow?: boolean;
@@ -252,7 +257,7 @@ const NpcHead: React.FC<{who: Look; t: number; mouth: number; mood: number; laug
 export const Person: React.FC<PersonProps> = ({
 	who, x, gy, s = 1, t, dist = 0, stride = 0, dir = 1, sit = 0, crouch = 0, lean = 0, hop = 0,
 	rh = REST_RH, lh = REST_LH, rBend = 1, lBend = -1, rOpen, lOpen, rHold, lHold,
-	mouth = 0, mood = 0.6, laugh = false, headTilt = 0, headTurn = 0, look = 0, expr = 'smile', seed = 3, front, armsFront, rolled, noShadow, over,
+	mouth = 0, mood = 0.6, laugh = false, headTilt = 0, headTurn = 0, look = 0, expr = 'smile', seed = 3, front, armsFront, rolled, noShadow, over, mad = 0,
 }) => {
 	const ph = dist / s / (4 * STEP);
 	const bob = Math.abs(Math.cos(ph * Math.PI * 2)) * 6 * stride;
@@ -291,7 +296,7 @@ export const Person: React.FC<PersonProps> = ({
 			{rolled ? <g><Limb a={mix2(A.k, A.e, 0.2)} k={mix2(A.k, A.e, 0.5)} e={A.e} w={33} fill={who.skin} shade={C.skinShade} cap="butt" /></g> : null}
 			{who.pajama ? (
 				<g transform={rolled ? `translate(${lerp(A.k.x, A.e.x, 0.28)} ${lerp(A.k.y, A.e.y, 0.28)}) rotate(${A.ang}) scale(1.02 0.8)` : `translate(${A.e.x} ${A.e.y}) rotate(${A.ang}) translate(0 -8)`}><PjCuff who={who} /></g>
-			) : <g transform={`translate(${A.e.x} ${A.e.y}) rotate(${A.ang}) translate(0 -10)`}><Ribs w={54} h={24} n={5} fill={who.topShade} line={who.topDeep} /></g>}
+			) : <g transform={`translate(${A.e.x} ${A.e.y}) rotate(${A.ang}) translate(0 -10)`}><Ribs w={54} h={who.plain ? 28 : 24} n={who.plain ? 0 : 5} fill={who.plain ? who.top : who.topShade} line={who.topDeep} /></g>}
 		</g>
 	);
 	const sway = Math.sin(ph * Math.PI * 2) * 12 * stride;
@@ -305,7 +310,7 @@ export const Person: React.FC<PersonProps> = ({
 						<g transform={`translate(${l.e.x} ${l.e.y})`}><Shoe dir={l.d} rot={l.rot} fill={who.shoe} sock={who.sock} /></g>
 						{who.dress ? null : (
 							<g>
-								<Limb a={l.hip} k={l.k} e={l.e} w={who.pajama ? 69 : 64} cap="butt" fill={who.pants} shade={who.pantsShade} />
+								<Limb a={l.hip} k={l.k} e={l.e} w={who.pajama || who.plain ? 69 : 64} cap="butt" fill={who.pants} shade={who.pantsShade} />
 								<g transform={`translate(${l.e.x} ${l.e.y}) rotate(${l.sh})`}><path d="M -35 0 L 35 0" stroke={LINE} strokeWidth={4} strokeLinecap="round" /></g>
 							</g>
 						)}
@@ -328,15 +333,15 @@ export const Person: React.FC<PersonProps> = ({
 					{who.ornament ? (
 						<g>
 							<rect x={-68} y={72} width={136} height={46} fill={who.topDeep} />
-							<path d="M -68 72 H 68 M -68 118 H 68" stroke={who.pajama ? CREAM : '#EFC272'} strokeWidth={5} />
-							<g transform="translate(0 97) scale(0.5)"><Motif color={who.pajama ? CREAM : '#EFC272'} sw={9} /></g>
+							<path d="M -68 72 H 68 M -68 118 H 68" stroke={who.orn ?? (who.pajama ? CREAM : '#EFC272')} strokeWidth={5} />
+							<g transform="translate(0 97) scale(0.5)"><Motif color={who.orn ?? (who.pajama ? CREAM : '#EFC272')} sw={9} /></g>
 							{[-1, 1].map((sd) => (
-								<path key={sd} transform={`translate(${sd * 44} 95) scale(${sd} 1)`} d="M 14 -4 C 10 -12 -2 -10 0 0 C 2 10 -10 12 -14 4 M 14 -4 C 16 4 8 8 5 2 M -14 4 C -16 -4 -8 -8 -5 -2" fill="none" stroke={who.pajama ? CREAM : '#EFC272'} strokeWidth={4.5} strokeLinecap="round" />
+								<path key={sd} transform={`translate(${sd * 44} 95) scale(${sd} 1)`} d="M 14 -4 C 10 -12 -2 -10 0 0 C 2 10 -10 12 -14 4 M 14 -4 C 16 4 8 8 5 2 M -14 4 C -16 -4 -8 -8 -5 -2" fill="none" stroke={who.orn ?? (who.pajama ? CREAM : '#EFC272')} strokeWidth={4.5} strokeLinecap="round" />
 							))}
 						</g>
 					) : null}
-					{!who.dress && !who.pajama ? <g transform="translate(0 226)"><Ribs w={162} h={30} n={13} fill={who.topShade} line={who.topDeep} /></g> : null}
-					{who.style !== 'scarf' && who.style !== 'kimeshek' ? <path d="M -36 6 C -40 -4 -32 -12 -26 -10 C -12 2 12 2 26 -10 C 32 -12 40 -4 36 6 C 20 26 -20 26 -36 6 Z" fill={who.pajama ? who.top : who.topShade} stroke={LINE} strokeWidth={3.5} strokeLinejoin="round" /> : null}
+					{!who.dress && !who.pajama && !who.plain ? <g transform="translate(0 226)"><Ribs w={162} h={30} n={13} fill={who.topShade} line={who.topDeep} /></g> : null}
+					{who.style !== 'scarf' && who.style !== 'kimeshek' ? <path d="M -36 6 C -40 -4 -32 -12 -26 -10 C -12 2 12 2 26 -10 C 32 -12 40 -4 36 6 C 20 26 -20 26 -36 6 Z" fill={who.pajama || who.plain ? who.top : who.topShade} stroke={LINE} strokeWidth={3.5} strokeLinejoin="round" /> : null}
 				</g>
 				{who.safiya ? <Braids t={t} swing={swing} /> : null}
 				{front}
@@ -351,7 +356,7 @@ export const Person: React.FC<PersonProps> = ({
 				) : null}
 				{who.style === 'scarf' ? <path d="M -46 6 C -10 34 30 30 56 6" fill="none" stroke={who.scarfShade} strokeWidth={4} strokeLinecap="round" /> : null}
 				{who.safiya ? (
-					<Head t={t} mouth={mouth} tilt={headTilt} turn={headTurn} look={look} expr={expr} seed={seed} kid />
+					<Head t={t} mouth={mouth} tilt={headTilt} turn={headTurn} look={look} expr={expr} seed={seed} kid mad={mad} />
 				) : (
 					<NpcHead who={who} t={t} mouth={mouth} mood={mood} laugh={laugh} tilt={headTilt} turn={headTurn} look={look} seed={seed} swing={swing} />
 				)}
