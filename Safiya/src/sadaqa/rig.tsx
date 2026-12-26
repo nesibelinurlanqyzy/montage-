@@ -45,6 +45,8 @@ export const LOOKS: Record<string, Look> = {
 	pajama: {...base, id: 'pajama', safiya: true, hair: HAIR, style: 'braids', top: '#C5A0D6', topShade: '#B48DC7', topDeep: '#C5A0D6', pants: '#C5A0D6', pantsShade: '#B48DC7', ornament: true, pajama: true, leg: 104, head: 1.3},
 	// Сафияның көгілдір киімі (safiya_reference_blue.png)
 	blue: {...base, id: 'blue', safiya: true, hair: HAIR, style: 'braids', top: '#9FCDF3', topShade: '#86B9E4', topDeep: '#9FCDF3', pants: '#FFF4DC', pantsShade: '#E8D9B6', shoe: '#FFFFFF', ornament: true, plain: true, orn: '#FFD43F', leg: 104, head: 1.3},
+	// Сафияның қызғылт киімі (safiya_reference_pink.png)
+	pink: {...base, id: 'pink', safiya: true, hair: HAIR, style: 'braids', top: '#E48E94', topShade: '#D0787F', topDeep: '#E48E94', pants: '#FFF4DC', pantsShade: '#E8D9B6', shoe: '#FFFFFF', ornament: true, plain: true, orn: '#FFD43F', leg: 104, head: 1.3},
 	aru: {...base, id: 'aru', hair: '#2E1E17', style: 'bob', top: '#7FB7D6', topShade: '#659FC0', topDeep: '#4C84A5', pants: '#5E6B8C', pantsShade: '#4B5674', leg: 100, head: 1.26, pin: '#F2A1B3'},
 	dana: {...base, id: 'dana', hair: '#5A3420', style: 'pony', top: '#F0B95A', topShade: '#DBA142', topDeep: '#B97F27', pants: '#4F7D78', pantsShade: '#3F6661', leg: 102, head: 1.26, pin: '#E0605A'},
 	apa: {...base, id: 'apa', skin: '#EBBE98', hair: '#D9D5CF', style: 'kimeshek', scarf: '#FFFDF6', scarfShade: '#DDD6C6', top: '#2F6F73', topShade: '#265B5F', topDeep: '#1B474A', pants: '#2F6F73', pantsShade: '#265B5F', dress: true, ornament: true, shoe: '#5B3B2A', leg: 108, head: 1.12, old: true},
