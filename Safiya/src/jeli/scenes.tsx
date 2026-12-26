@@ -116,7 +116,7 @@ const Mock: React.FC<C1> = ({c}) => {
 				<S x={205} gy={1342} s={0.92} t={t} mouth={mouth} expr={red > 0.4 ? 'calm' : 'smile'} mad={0.25 * red} headTurn={0.6 - 0.6 * pulse(t, 0.3, 1.9)} look={0.7 - 0.7 * pulse(t, 0.3, 1.9)} headTilt={-3 * red + Math.sin(t * 2) * 2} rh={{x: -96, y: 262}} lh={mix2(REST_LH, {x: 148, y: 92 + Math.sin(t * 4) * 9}, ramp(t, 0.3, 0.8, easeIO))} lOpen />
 				<Phone id="post" x={704} y={920} s={0.89 * sp(t, 0.1, 13, 130)} rot={2} glow={red > 0.3 ? RED : undefined}><Bar t="Назым" sub="жаңа көйлегім ✨" av={<Avatar id="nz" who={CAST.nazym} r={36} t={t} laugh />} /><g transform="translate(0 138)"><PostVideo t={t} h={440} /></g><Actions t={t} y={626} />
 					<g transform="translate(0 674)"><rect x={24} width={432} height={64} rx={32} fill="#F5EADD" /><T1 x={52} y={32} size={26} w={700} a="start" fill="#A08F80">Пікір жазу…</T1></g></Phone>
-				<HeartFlow t={t} at={0.6} from={[560, 1130]} to={[880, 640]} n={6} />
+				<HeartFlow t={t} at={0.6} from={[890, 1110]} to={[975, 640]} n={6} />
 				{[[c1, 770, 1090, 'Мына киімі не?', 430], [c2, 690, 1212, 'Өзіне жараспайды ғой.', 580]].map(([at, x, y, tx, w], i) => <Pop key={i} t={t} at={at as number} x={x as number} y={(y as number) + Math.sin(t * 3 + i) * 4}><g transform={`rotate(${i ? 1.5 : -2})`}><Bub w={w as number} h={98} fill={RED}><Txt size={41}>{tx as string}</Txt></Bub></g></Pop>)}
 				{[0, 1, 2, 3].map((i) => <Pop key={i} t={t} at={c3 + i * 0.13} x={[470, 960, 500, 980][i]} y={[640, 700, 930, 960][i] + Math.sin(t * 5 + i) * 8}><Badge id="laugh" r={46} c={RED} /></Pop>)}
 			</Svg>
@@ -234,7 +234,7 @@ const Suspect: React.FC<C1> = ({c}) => {
 	const full = ramp(t, b + 0.45, b + 1.25, easeIO), join = ramp(t, b + 1.1, b + 1.7, easeIO);
 	const cl = b + 1.35;
 	const z = lerp(1.9, 1, full);
-	const bubbles = (a1: number, a2: number, o1?: number, o2?: number) => <g><Pop t={t} at={a1} out={o1} x={250} y={582 + Math.sin(t * 2) * 6}><Cloud w={400} h={124}><Txt size={37} y={-20} fill={INK}>Мақтанып</Txt><Txt size={37} y={22} fill={INK}>отыр ма?</Txt></Cloud></Pop><Pop t={t} at={a2} out={o2} x={300} y={706 + Math.sin(t * 2 + 1) * 6}><Cloud w={440} h={128}><Txt size={35} y={-20} fill={RED}>Өзін көрсеткісі</Txt><Txt size={35} y={22} fill={RED}>келеді ғой.</Txt></Cloud></Pop></g>;
+	const bubbles = (a1: number, a2: number, o1?: number, o2?: number) => <g><Pop t={t} at={a1} out={o1} x={225} y={570 + Math.sin(t * 2) * 5} s={0.86}><Cloud w={400} h={124}><Txt size={37} y={-20} fill={INK}>Мақтанып</Txt><Txt size={37} y={22} fill={INK}>отыр ма?</Txt></Cloud></Pop><Pop t={t} at={a2} out={o2} x={290} y={716 + Math.sin(t * 2 + 1) * 5} s={0.86}><Cloud w={440} h={128}><Txt size={35} y={-20} fill={RED}>Өзін көрсеткісі</Txt><Txt size={35} y={22} fill={RED}>келеді ғой.</Txt></Cloud></Pop></g>;
 	return (
 		<AbsoluteFill>
 			<Svg>
@@ -277,6 +277,7 @@ const Spy: React.FC<C1> = ({c}) => {
 			<Svg>
 				<Cam z={1 + 0.08 * zin} cx={540 + 60 * zin} cy={960 + 30 * zin}>
 					<Room t={t} id="p1" tone={TONE.sky} cam={t * 6} win={860} pic={150} />
+					{back > 0.3 ? <Rise t={t} at={bk + 0.4} x={360} y={900} n={10} w={420} /> : null}
 					<S x={lerp(330, 372, reach * (1 - back))} gy={gy} s={s} t={t} mouth={mouth} lean={7 * reach * (1 - back)} expr={back > 0.5 ? 'happy' : t > stp ? 'surprised' : t > nt ? 'soft' : 'smile'} headTurn={lerp(0.7 * ramp(t, nt, nt + 0.3), 0, back)} look={lerp(0.9 * ramp(t, nt, nt + 0.3), 0, back)} headTilt={lerp(4, -4, back)} rh={{x: -92, y: 240}}
 						lh={mix2(mix2({x: 104, y: 244}, {x: 244 + Math.sin(t * 50) * 3 * sh, y: 190}, reach), {x: 6, y: 128}, back)} lOpen />
 					<g strokeLinejoin="round" stroke={L} strokeWidth={5}><path d="M -300 1236 H 1380 V 2300 H -300 Z" fill="#A9744A" /><path d="M -300 1112 H 1380 V 1250 H -300 Z" fill="#D9A95C" /><path d="M -300 1250 H 1380 V 1282 H -300 Z" fill="#C58E4E" /></g><g opacity={0.6}>{Array.from({length: 13}).map((_, i) => <g key={i} transform={`translate(${-60 + i * 104} 1332) scale(0.5)`}><Motif color={GOLD} sw={7} /></g>)}</g>
@@ -288,7 +289,6 @@ const Spy: React.FC<C1> = ({c}) => {
 					<Pop t={t} at={nt} out={stp - 0.12} x={X + 8} y={968 + Math.sin(t * 3) * 6}><Bub w={440} h={128} fill="#FFFDF6"><g transform="translate(-164 0)"><Avatar id="sp" who={CAST.asel} r={38} t={t} /></g><g transform="translate(48 0)"><Txt size={35} y={-22} fill={INK}>Жеке хабарлама</Txt><Txt size={29} y={24} fill="#8A7A6C">тек иесіне арналған</Txt></g></Bub></Pop>
 					<g transform={`translate(${X} ${900 + Math.sin(t * 2) * 6}) scale(${lk * 0.98})`}><BigShield /><g transform="translate(0 14) scale(1.02)"><BigLock k={ramp(t, stp + 0.25, stp + 0.45)} /></g></g>
 					{[0, 1].map((i) => { const p = clamp01((t - stp - 0.3 - i * 0.14) / 0.7); return p > 0 && p < 1 ? <circle key={i} cx={X} cy={900} r={160 + p * 240} fill="none" stroke="#FFF" strokeWidth={12 * (1 - p)} /> : null; })}
-					{back > 0.3 ? <Rise t={t} at={bk + 0.4} x={360} y={900} n={10} w={420} /> : null}
 				</Cam>
 			</Svg>
 			<Num t={t} n={5} /><Lines t={t} top={290} rows={[['ӨЗГЕНІҢ ЖЕКЕ', 88, wt('өзгенің') - 0.1], ['ӨМІРІН АҢДУ', 88, wt('өмірін') - 0.1, GOLD]]} src="Хужурат сүресі, 12-аят" srcAt={wt('аңду')} />
@@ -316,7 +316,7 @@ const Human: React.FC<C1> = ({c}) => {
 				{cells.map(([who], i) => { const a = (i / 6) * Math.PI * 2 + t * 0.22; const x = 540 + Math.cos(a) * 420, y = 930 + Math.sin(a) * 350; return <g key={i}><path d={`M 540 930 L ${x} ${y}`} stroke="#FFF" strokeWidth={6} strokeDasharray="4 18" strokeLinecap="round" strokeDashoffset={-t * 50} opacity={open} /><Pop t={t} at={h + 0.35 + i * 0.07} x={x} y={y}><Avatar id={'uo' + i} who={CAST[who]} r={72} t={t} mood={1} laugh={i % 2 === 0} bg={cells[i][1]} /></Pop></g>; })}
 				<Glow x={540} y={930} r={520} o={0.9} c="#FFE9A8" />
 				<Phone id="hu" x={540} y={934} s={0.8 * open} bg="#FCE3D2"><g opacity={0.6}>{Array.from({length: 12}).map((_, i) => <path key={i} transform={`translate(240 420) rotate(${i * 30 + t * 12})`} d="M -30 -700 L 0 0 L 30 -700 Z" fill="#FFF6DE" />)}</g><P who={CAST.nazym} x={240} gy={860} s={1.0} t={t} mood={lerp(-0.4, 1, ramp(t, h + 0.5, h + 1.3))} headTilt={Math.sin(t * 1.6) * 4} rh={{x: -10, y: 124}} lh={{x: 16, y: 166}} noShadow over={<g transform={`translate(6 100) scale(${sp(t, wt('бар'), 9, 140) * 1.5 * beat})`}><HeartShape s={1} /></g>} /></Phone>
-				<HeartFlow t={t} at={h + 0.7} from={[540, 930]} to={[930, 640]} n={6} /><HeartFlow t={t} at={h + 0.8} from={[540, 930]} to={[150, 640]} n={6} />
+				<HeartFlow t={t} at={h + 0.7} from={[700, 930]} to={[950, 640]} n={6} /><HeartFlow t={t} at={h + 0.8} from={[380, 930]} to={[130, 640]} n={6} />
 			</Shot>
 			<Lines t={t} top={206} rows={[['ЭКРАННЫҢ', 88, 0.12], ['АР ЖАҒЫНДА ДА', 88, wt('ар') - 0.05], ['АДАМ БАР', 104, wt('адамның') - 0.05, GOLD]]} />
 		</AbsoluteFill>
@@ -333,7 +333,7 @@ const Final: React.FC<C1> = ({c}) => {
 	const joy = ramp(t, snd, snd + 0.4);
 	const t2 = wt('бөліспес') - 0.1, b = wt('әлеуметтік') - 0.2, t3 = wt('мұсылмандық') - 0.1;
 	const hug = ramp(t, b + 0.2, b + 1.0, easeIO);
-	const cut = draft.length > 16 ? draft.lastIndexOf(' ', 17) : -1;
+	const cut = !bad && draft.length > 9 ? 8 : -1;
 	const rows = cut > 0 ? [draft.slice(0, cut), draft.slice(cut + 1)] : [draft];
 	const wk = (1 - ramp(t, b + 0.9, b + 1.2)) * 0.9;
 	return (
@@ -343,18 +343,18 @@ const Final: React.FC<C1> = ({c}) => {
 				<S x={222} gy={1342} s={0.94} t={t} mouth={t > 2.8 ? mouth : 0} expr={joy > 0.5 ? (t < t2 ? 'happy' : 'smile') : bad ? 'calm' : 'soft'} mad={0.3 * (1 - ramp(t, 0.6, 1.3))} headTurn={0.6} look={0.7} headTilt={Math.sin(t * 2) * 3} rh={{x: HOLD_R.x, y: 150 + (draft && t > 0.5 ? Math.abs(Math.sin(t * 17)) * 7 : 0)}} lh={mix2(HOLD_L, {x: 150, y: 80 + Math.sin(t * 5) * 8}, ramp(t, t2 - 0.2, t2 + 0.2, easeIO))} lOpen={t > t2} front={<g transform="translate(-6 128)"><HandPhone s={0.95} /></g>} />
 				<Phone id="fin" x={740} y={920} s={0.89} rot={2} glow={joy > 0.1 ? GOLD : undefined}><Bar t="Назым" sub="жаңа көйлегім ✨" av={<Avatar id="nf" who={CAST.nazym} r={36} t={t} laugh />} /><g transform="translate(0 138)"><PostVideo t={t} h={400} /></g><Actions t={t} y={580} n={joy > 0.3 ? '129' : '128'} />
 					<Msg k={sp(t, snd, 11, 180)} x={40} y={622} w={410} lines={['Керемет!', 'Сәттілік тілеймін!']} fill="#BFE5D2" size={36} me />
-					{t < snd + 0.15 ? <g transform="translate(20 628)"><rect width={350} height={118} rx={34} fill="#FFF" stroke={bad ? RED : GREEN} strokeWidth={5} />{rows.map((r, i) => <T1 key={i} x={24} y={rows.length > 1 ? 38 + i * 44 : 58} size={34} w={800} a="start" fill={bad ? RED : INK}>{r + (i === rows.length - 1 && Math.sin(t * 9) > 0 ? '|' : '')}</T1>)}<g transform={`translate(398 58) scale(${0.95 - 0.15 * pulse(t, snd - 0.2, snd + 0.1, 0.1)})`}><circle r={44} fill={bad ? '#C9BBAE' : '#3E8E6E'} stroke={L} strokeWidth={4} /><g transform="scale(0.72)"><Icon id="share" /></g></g></g> : null}
+					{t < snd + 0.15 ? <g transform="translate(20 628)"><rect width={350} height={118} rx={34} fill="#FFF" stroke={bad ? RED : GREEN} strokeWidth={5} />{rows.map((r, i) => <T1 key={i} x={24} y={rows.length > 1 ? 38 + i * 44 : 58} size={bad ? 34 : 28} w={800} a="start" fill={bad ? RED : INK}>{r + (i === rows.length - 1 && Math.sin(t * 9) > 0 ? '|' : '')}</T1>)}<g transform={`translate(398 58) scale(${0.95 - 0.15 * pulse(t, snd - 0.2, snd + 0.1, 0.1)})`}><circle r={44} fill={bad ? '#C9BBAE' : '#3E8E6E'} stroke={L} strokeWidth={4} /><g transform="scale(0.72)"><Icon id="share" /></g></g></g> : null}
 				</Phone>
-				<HeartFlow t={t} at={snd + 0.1} from={[330, 900]} to={[720, 640]} n={7} />
+				<HeartFlow t={t} at={snd + 0.1} from={[400, 1000]} to={[480, 640]} n={7} />
 				{/* тексеру белгісі */}
 				<Pop t={t} at={t2 + 0.35} x={500} y={800} s={1.05}><Magnifier /></Pop><Pop t={t} at={wt('тексеріңіз')} x={500} y={800} s={0.72}><Check p={ramp(t, wt('тексеріңіз') + 0.05, wt('тексеріңіз') + 0.35)} /></Pop>
 			</Svg>
 			<Shot t={t} at={b}>
 				<Cam z={lerp(1.0, 1.06, ramp(t, b, dur, easeIO))} cx={540} cy={980}>
-					<Park t={t} cam={0} blossom tone="spring" /><Glow x={540} y={920} r={560} o={0.55} c="#FFF3C0" />
+					<Park t={t} cam={0} blossom tone="spring" /><Glow x={540} y={920} r={560} o={0.55} c="#FFF3C0" /><Rise t={t} at={t3 + 0.3} x={540} y={960} n={16} w={860} />
 					<P who={CAST.nazym} x={lerp(1010, 716, hug)} gy={1345} s={0.92} t={t} dist={-hug * 290} stride={wk} dir={-1} mood={1} laugh headTurn={-0.4} headTilt={-5 + Math.sin(t * 2.2) * 3} rh={mix2(REST_RH, {x: -196, y: 170}, hug)} lh={mix2(REST_LH, {x: 150, y: 62 + Math.sin(t * 7) * 14}, ramp(t, t3, t3 + 0.4))} lOpen />
 					<S x={lerp(70, 372, hug)} gy={1345} s={0.92} t={t} dist={hug * 300} stride={wk} dir={1} mouth={mouth} expr={t > wt('сақтайық') + 0.4 ? 'happy' : 'smile'} headTilt={4 + Math.sin(t * 2) * 3} headTurn={0.2} lh={mix2(REST_LH, {x: 184, y: 172}, hug)} rh={mix2(REST_RH, {x: -14, y: 118}, ramp(t, t3, t3 + 0.5, easeIO))} over={<g transform={`translate(-4 104) scale(${sp(t, t3 + 0.4, 9, 130) * (0.95 + 0.06 * Math.sin(t * 6))})`}><HeartShape s={0.8} /></g>} />
-					<Petals t={t} n={18} /><Rise t={t} at={t3 + 0.3} x={540} y={960} n={16} w={860} />
+					<Petals t={t} n={18} />
 				</Cam>
 			</Shot>
 			<Lines t={t} top={196} rows={[['ЖАЗБАС БҰРЫН ОЙЛАН', 67, wt('жазбас') - 0.05], ['БӨЛІСПЕС БҰРЫН ТЕКСЕР', 60, t2 + 0.05], ['МҰСЫЛМАНДЫҚ', 92, t3 + 0.05, GOLD], ['ӘДЕБІҢДІ САҚТА', 92, wt('әдебімізді') - 0.05, GOLD]]} />
