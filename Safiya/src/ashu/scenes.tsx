@@ -11,15 +11,15 @@ const L = C.line;
 const B = LOOKS.blue;
 const Svg: React.FC<{children: React.ReactNode}> = ({children}) => <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{position: 'absolute', inset: 0}}>{children}</svg>;
 const S: React.FC<Omit<PersonProps, 'who'>> = (p) => <Person who={B} {...p} />;
-const HandPhone: React.FC<{back?: boolean; s?: number}> = ({s = 1}) => <g transform={`scale(${s})`} strokeLinejoin="round"><rect x={-40} y={-72} width={80} height={144} rx={16} fill="#22304D" stroke={L} strokeWidth={4} /><rect x={-28} y={-60} width={32} height={32} rx={9} fill="#3C4C70" /><circle cx={-18} cy={-50} r={5.5} fill="#0F1A30" /><circle cx={-6} cy={-39} r={5.5} fill="#0F1A30" /></g>;
+export const HandPhone: React.FC<{back?: boolean; s?: number}> = ({s = 1}) => <g transform={`scale(${s})`} strokeLinejoin="round"><rect x={-40} y={-72} width={80} height={144} rx={16} fill="#22304D" stroke={L} strokeWidth={4} /><rect x={-28} y={-60} width={32} height={32} rx={9} fill="#3C4C70" /><circle cx={-18} cy={-50} r={5.5} fill="#0F1A30" /><circle cx={-6} cy={-39} r={5.5} fill="#0F1A30" /></g>;
 const bend = (y: number) => lerp(-1, 1, easeIO(clamp01((y + 70) / 120)));
 
-const Num: React.FC<{t: number; n: number}> = ({t, n}) => {
+export const Num: React.FC<{t: number; n: number}> = ({t, n}) => {
 	const k = sp(t, 0.15, 10, 170);
 	return <div style={{position: 'absolute', top: 178, left: 0, right: 0, display: 'flex', justifyContent: 'center', transform: `scale(${k}) rotate(${(1 - k) * -90}deg)`}}><div style={{width: 104, height: 104, borderRadius: 60, background: GOLD, border: '6px solid #FFF7E0', boxShadow: '0 0 36px rgba(255,212,92,.6)', fontFamily: FONT, fontWeight: 900, fontSize: 64, lineHeight: '100px', textAlign: 'center', color: INK}}>{n}</div></div>;
 };
 // Екі жолды тақырып
-const Lines: React.FC<{t: number; rows: [string, number, number, string?][]; top: number; src?: string; srcAt?: number; tip?: string}> = ({t, rows, top, src, srcAt = 0, tip}) => {
+export const Lines: React.FC<{t: number; rows: [string, number, number, string?][]; top: number; src?: string; srcAt?: number; tip?: string}> = ({t, rows, top, src, srcAt = 0, tip}) => {
 	let y = top;
 	const els = rows.map(([tx, sz, at, col], i) => { const e = <BigText key={i} t={t} at={at} text={tx} top={y} size={sz} stroke={INK} color={col ?? '#FFF'} />; y += sz * 1.14; return e; });
 	const k = sp(t, srcAt, 13, 160);

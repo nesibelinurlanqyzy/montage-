@@ -115,8 +115,8 @@ export const Stop: React.FC = () => (
 );
 
 // Саусақ (телефон экранын басатын)
-export const Finger: React.FC = () => (
-	<g strokeLinejoin="round" stroke={L} strokeWidth={5}><path d="M -26 118 C -40 96 -78 66 -70 48 C -60 32 -36 44 -22 58 V -34 C -22 -62 18 -62 18 -34 V 26 C 30 14 50 18 52 34 C 66 26 82 34 82 52 V 88 C 82 104 74 114 68 122 Z" fill="#F2C7A0" /><path d="M -40 118 H 84 V 156 H -40 Z" fill="#9FCDF3" /><path d="M 18 26 V 48 M 52 34 V 54" strokeWidth={4} /></g>
+export const Finger: React.FC<{c?: string}> = ({c = '#9FCDF3'}) => (
+	<g strokeLinejoin="round" stroke={L} strokeWidth={5}><path d="M -26 118 C -40 96 -78 66 -70 48 C -60 32 -36 44 -22 58 V -34 C -22 -62 18 -62 18 -34 V 26 C 30 14 50 18 52 34 C 66 26 82 34 82 52 V 88 C 82 104 74 114 68 122 Z" fill="#F2C7A0" /><path d="M -40 118 H 84 V 156 H -40 Z" fill={c} /><path d="M 18 26 V 48 M 52 34 V 54" strokeWidth={4} /></g>
 );
 
 // Телефон экраны (чат). draft — енгізу жолындағы мәтін, sent — жіберілген жауап

@@ -16,7 +16,7 @@ export type Look = {
 	safiya?: boolean;
 	skin: string;
 	hair: string;
-	style: 'braids' | 'bob' | 'pony' | 'pigtails' | 'long' | 'scarf' | 'kimeshek';
+	style: 'braids' | 'bob' | 'pony' | 'pigtails' | 'long' | 'scarf' | 'kimeshek' | 'taqiya';
 	scarf?: string;
 	scarfShade?: string;
 	top: string;
@@ -35,6 +35,7 @@ export type Look = {
 	sock?: boolean;
 	plain?: boolean; // тегіс жемпір: қабырғасыз етек пен манжет
 	orn?: string; // ою түсі
+	vest?: string; // жилет (әкесі)
 };
 
 const base = {skin: C.skin, shoe: '#FBF1D8'};
@@ -45,6 +46,9 @@ export const LOOKS: Record<string, Look> = {
 	pajama: {...base, id: 'pajama', safiya: true, hair: HAIR, style: 'braids', top: '#C5A0D6', topShade: '#B48DC7', topDeep: '#C5A0D6', pants: '#C5A0D6', pantsShade: '#B48DC7', ornament: true, pajama: true, leg: 104, head: 1.3},
 	// Сафияның көгілдір киімі (safiya_reference_blue.png)
 	blue: {...base, id: 'blue', safiya: true, hair: HAIR, style: 'braids', top: '#9FCDF3', topShade: '#86B9E4', topDeep: '#9FCDF3', pants: '#FFF4DC', pantsShade: '#E8D9B6', shoe: '#FFFFFF', ornament: true, plain: true, orn: '#FFD43F', leg: 104, head: 1.3},
+	// Сафияның ата-анасы
+	ana: {...base, id: 'ana', hair: '#33221A', style: 'scarf', scarf: '#FFF1D6', scarfShade: '#DDBE8C', top: '#4F8F87', topShade: '#417A73', topDeep: '#2C5C57', pants: '#4F8F87', pantsShade: '#417A73', dress: true, ornament: true, shoe: '#7A4A33', leg: 128, head: 1.12},
+	ake: {...base, id: 'ake', skin: '#EDBE98', hair: '#2B211C', style: 'taqiya', scarf: '#2F4A6B', top: '#FFF6E4', topShade: '#E8DABD', topDeep: '#CDBB97', pants: '#4A4038', pantsShade: '#3A322B', plain: true, vest: '#8A6238', shoe: '#5B3B2A', leg: 122, head: 1.12},
 	aru: {...base, id: 'aru', hair: '#2E1E17', style: 'bob', top: '#7FB7D6', topShade: '#659FC0', topDeep: '#4C84A5', pants: '#5E6B8C', pantsShade: '#4B5674', leg: 100, head: 1.26, pin: '#F2A1B3'},
 	dana: {...base, id: 'dana', hair: '#5A3420', style: 'pony', top: '#F0B95A', topShade: '#DBA142', topDeep: '#B97F27', pants: '#4F7D78', pantsShade: '#3F6661', leg: 102, head: 1.26, pin: '#E0605A'},
 	apa: {...base, id: 'apa', skin: '#EBBE98', hair: '#D9D5CF', style: 'kimeshek', scarf: '#FFFDF6', scarfShade: '#DDD6C6', top: '#2F6F73', topShade: '#265B5F', topDeep: '#1B474A', pants: '#2F6F73', pantsShade: '#265B5F', dress: true, ornament: true, shoe: '#5B3B2A', leg: 108, head: 1.12, old: true},
@@ -203,6 +207,7 @@ const NpcHead: React.FC<{who: Look; t: number; mouth: number; mood: number; laug
 					<path d="M 0 -218 C 70 -218 98 -174 96 -128 C 95 -104 88 -90 76 -84 C 56 -78 -56 -78 -76 -84 C -88 -90 -95 -104 -96 -128 C -98 -174 -70 -218 0 -218 Z" fill={H} stroke={LINE} strokeWidth={3.5} />
 				</g>
 			) : null}
+			{who.style === 'taqiya' ? <path d="M -74 -104 C -84 -190 84 -190 74 -104 L 62 -96 H -62 Z" fill={H} stroke={LINE} strokeWidth={3.5} strokeLinejoin="round" /> : null}
 			{scarfed ? <path d="M 0 -214 C 58 -214 92 -178 92 -124 C 92 -80 86 -40 64 -6 L -64 -6 C -86 -40 -92 -80 -92 -124 C -92 -178 -58 -214 0 -214 Z" fill={who.scarf} stroke={LINE} strokeWidth={3.5} /> : null}
 			{who.style === 'long' ? <path d="M 0 -218 C 74 -218 100 -170 98 -120 L 96 -40 L -96 -40 L -98 -120 C -100 -170 -74 -218 0 -218 Z" fill={H} stroke={LINE} strokeWidth={3.5} /> : null}
 			<g transform={`translate(${fx} 0)`}>
@@ -217,12 +222,22 @@ const NpcHead: React.FC<{who: Look; t: number; mouth: number; mood: number; laug
 					</g>
 				))}
 				<path d="M -3 -96 C -6 -88 -2 -84 5 -86" fill="none" stroke={C.skinShade} strokeWidth={3.5} strokeLinecap="round" />
+				{who.style === 'taqiya' ? <path d="M -62 -112 C -62 -76 -40 -40 0 -36 C 40 -40 62 -76 62 -112 C 56 -84 40 -76 26 -76 C 12 -82 -12 -82 -26 -76 C -40 -76 -56 -84 -62 -112 Z" fill={H} opacity={0.2} /> : null}
 				{mouth > 0.08 ? <Mouth open={mouth} expr="smile" /> : laugh ? (
 					<path d="M -18 -70 C -14 -46 14 -46 18 -70 C 8 -66 -8 -66 -18 -70 Z" fill={C.mouth} stroke={LINE} strokeWidth={3} strokeLinejoin="round" />
 				) : (
 					<path d={`M -16 ${-64 - depth * 0.4} C -7 ${-64 + depth * 0.7} 7 ${-64 + depth * 0.7} 16 ${-64 - depth * 0.4}`} fill="none" stroke={C.lip} strokeWidth={4.5} strokeLinecap="round" />
 				)}
+				{who.style === 'taqiya' ? <path d="M 0 -78 C -8 -84 -22 -82 -32 -70 C -22 -72 -8 -70 0 -73 C 8 -70 22 -72 32 -70 C 22 -82 8 -84 0 -78 Z" fill={H} stroke={H} strokeWidth={3} strokeLinejoin="round" /> : null}
 			</g>
+			{who.style === 'taqiya' ? (
+				<g>
+					<path d="M -76 -142 C -80 -222 80 -222 76 -142 C 40 -162 -40 -162 -76 -142 Z" fill={who.scarf} stroke={LINE} strokeWidth={3.5} strokeLinejoin="round" />
+					<path d="M -75 -156 C -40 -177 40 -177 75 -156" fill="none" stroke={C.gold} strokeWidth={5} />
+					<g transform="translate(0 -184) scale(0.42)"><Motif color={C.gold} sw={9} /></g>
+					{[-1, 1].map((sd) => <g key={sd} transform={`translate(${sd * 42} -177) rotate(${sd * 16}) scale(0.3)`}><Motif color={C.gold} sw={10} /></g>)}
+				</g>
+			) : null}
 			{who.style === 'bob' ? (
 				<g>
 					<path d="M -76 -108 C -88 -206 88 -206 76 -108 C 70 -134 62 -146 56 -152 C 20 -146 -20 -146 -56 -152 C -64 -144 -70 -132 -76 -108 Z" fill={H} stroke={LINE} strokeWidth={3.5} strokeLinejoin="round" />
@@ -338,6 +353,13 @@ export const Person: React.FC<PersonProps> = ({
 							{[-1, 1].map((sd) => (
 								<path key={sd} transform={`translate(${sd * 44} 95) scale(${sd} 1)`} d="M 14 -4 C 10 -12 -2 -10 0 0 C 2 10 -10 12 -14 4 M 14 -4 C 16 4 8 8 5 2 M -14 4 C -16 -4 -8 -8 -5 -2" fill="none" stroke={who.orn ?? (who.pajama ? CREAM : '#EFC272')} strokeWidth={4.5} strokeLinecap="round" />
 							))}
+						</g>
+					) : null}
+					{who.vest ? (
+						<g>
+							{[-1, 1].map((sd) => <path key={sd} transform={`scale(${sd} 1)`} d="M 30 3 C 54 4 76 14 76 40 C 72 110 76 170 78 232 H 7 V 128 Z" fill={who.vest} stroke={LINE} strokeWidth={4} strokeLinejoin="round" />)}
+							{[-1, 1].map((sd) => <g key={sd} transform={`translate(${sd * 48} 150) scale(0.34)`}><Motif color={C.gold} sw={10} /></g>)}
+							<path d="M 0 20 V 128" stroke={who.topDeep} strokeWidth={3} />{[50, 86].map((y) => <circle key={y} cy={y} r={4} fill={who.topDeep} />)}
 						</g>
 					) : null}
 					{!who.dress && !who.pajama && !who.plain ? <g transform="translate(0 226)"><Ribs w={162} h={30} n={13} fill={who.topShade} line={who.topDeep} /></g> : null}

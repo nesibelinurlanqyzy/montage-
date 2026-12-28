@@ -9,6 +9,8 @@ import {Uiqy, uiqyFrames} from './uiqy/Uiqy';
 import {UiqyCover} from './uiqy/UiqyCover';
 import {Ashu, ashuFrames} from './ashu/Ashu';
 import {AshuCover} from './ashu/AshuCover';
+import {Ata, ataFrames} from './ata/Ata';
+import {AtaCover} from './ata/AtaCover';
 export const RemotionRoot: React.FC = () => (
 	<>
 		<Composition id="Safiya" component={Main} durationInFrames={totalFrames()} fps={30} width={1080} height={1920} />
@@ -20,5 +22,7 @@ export const RemotionRoot: React.FC = () => (
 		<Composition id="UiqyCover" component={UiqyCover} durationInFrames={1} fps={30} width={1080} height={1920} />
 		<Composition id="Ashu" component={Ashu} durationInFrames={ashuFrames()} fps={30} width={1080} height={1920} />
 		<Composition id="AshuCover" component={AshuCover} durationInFrames={1} fps={30} width={1080} height={1920} />
+		<Composition id="Ata" component={Ata} durationInFrames={ataFrames()} fps={30} width={1080} height={1920} />
+		<Composition id="AtaCover" component={AtaCover} durationInFrames={1} fps={30} width={1080} height={1920} />
 	</>
 );
