@@ -13,11 +13,14 @@ export function vine(i,p,th,detach=0){let s='';const d=poly([...Array(21)].map((
  return s}
 const FORM=[()=>archP(850,580),()=>rrP(850,560),()=>archP(850,580),()=>scal(10,430,292,.035),()=>rrP(850,560),()=>archP(850,580),()=>rrP(850,560),()=>blob(2.2,432,290,.035),()=>rrP(850,560),()=>rrP(850,560)];
 const verse=(v,p)=>{let note=false;const w=('«'+v+'»').split(' ');return w.map((x,i)=>{const q=out(st(p,i,w.length,.35));let c='';if(x[0]=='/'&&!note){note=true;c='nt'}else if(note){c='nt';if(x[0]=='/')note=false}return`<span class="w ${c}" style="opacity:${q.toFixed(2)};transform:translateY(${f((1-q)*18)}px)">${x}</span>`}).join(' ')};
+// Жел: көріністің соңында да қозғалыс тоқтамайды
+const WD={0:1.9,1:4.7,3:4.6,4:4.8,6:5.2,9:.6};
+const wind=(i,v,t)=>{if(WD[i]===undefined)return'';const o=seg(v,WD[i],WD[i]+.6);let s='';if(o>0)for(let k=0;k<7;k++){const p=(t*(.2+.05*rnd(k+3))+rnd(k*5+i))%1,x=L(-470,470,p),y=L(-190,130,rnd(k*3+i))+Math.sin(p*9+k)*34;s+=G(x,y,1,t*110+k*60,P(leafD(24+rnd(k)*10,8),[C.peachD,C.sageD,C.paper,C.lilacD][k%4]),o*Math.sin(p*pi))}return s};
 export const story=(s,t)=>cl((t+.1)/(s.dur-.55))*7;
 export function scene(i,t){const s=SC[i],th=TH[s.th],m=io(seg(t,s.tB,s.tB+.7)),v=story(s,t),big=String(i+1).padStart(2,'0');
  const a=seg(t,0,.8),shp=lin(mix(blob(i*1.7,60,60,.2),FORM[i](),Math.min(1.02,back(a))));
- const cam=1+.035*io(seg(t,1,s.dur));
- let h=svg(G(505,L(905,s.long?690:765,m),L(1,s.long?.8:1,m),0,`<g filter="url(#soft)">${P(shp,C.paper)}</g>`+clip(shp,G(0,0,cam,0,IL[i](v,t)))));
+ const cam=1.01+.075*seg(t,.6,s.dur),dx=Math.sin(t*.9+i)*7,dy=Math.cos(t*.75+i)*4;
+ let h=svg(G(505,L(905,s.long?690:765,m),L(1,s.long?.8:1,m),0,`<g filter="url(#soft)">${P(shp,C.paper)}</g>`+clip(shp,G(dx,dy,cam,0,IL[i](v,t)+wind(i,v,t)))));
  h+=`<div class="num" style="left:730px;top:326px;color:${s.th=='dark'?C.sage:C.green};opacity:${(.92*seg(t,.25,.8)).toFixed(2)};transform:translateY(${f((1-out(seg(t,.25,.85)))*60)}px)">${big}</div>`;
  h+=`<div class="q" style="top:${L(352,340,m)}px;color:${th.ink}">${words(s.q,seg(t,.1,.8))}</div>`;
  const o=1-seg(t,s.tB-.05,s.tB+.3);if(o>0)h+=`<div class="ds" style="color:${th.ink};opacity:${o.toFixed(2)};transform:translateY(${f(-m*60)}px)">${words(s.d,seg(t,.5,1.25))}</div>`;
@@ -38,10 +41,11 @@ export const cover=()=>({bg:C.cream,h:svg(doors({t:9,o:k=>OP[k]},2,505,1075,.955
 export function outro(t){const A=archP(430,560),Bk=A.map(([x,y])=>y<-60?[x,y]:[x,y>=279?280-(1-Math.abs(x)/215)*96:y]),bm=lin(mix(blob(1,30,30,.1),Bk,cl(back(seg(t,2.4,3.3)),0,1.03))),CX=505,CY=1018;let s='';
  const vo=1-seg(t,.6,1.6);if(vo>0)s+=`<g opacity="${f(vo)}">`+vine(10,1,'cream',1)+'</g>';
  s+=O(CX,CY,L(0,330,out(seg(t,.4,1.8))),C.sageL,'opacity=".7"');
- if(t>2.4)s+=G(CX,CY,1,0,`<g filter="url(#soft)">${P(bm,C.peachD)}</g>`);
- for(let i=0;i<10;i++){const q=io(seg(t,.25+i*.09,1.7+i*.09)),an=i*36-90+L(150,0,io(seg(t,1.2,3.4))),R=46,tx=CX+Math.cos(an*pi/180)*R,ty=CY-28+Math.sin(an*pi/180)*R,x0=LX(i),y0=LY(i),x=L(x0,tx,q)+Math.sin(q*pi)*(i%2?120:-90),y=L(y0,ty,q)+Math.sin(q*pi*2)*46,r=L(i%2?52:-52,an+(1-q)*200,q),l=L(40,112,q),w=L(13,31,q);
+ if(t>2.4)s+=G(CX,CY,1+.014*Math.sin(t*2.6)*seg(t,3.4,4),0,`<g filter="url(#soft)">${P(bm,C.peachD)}</g>`);
+ for(let i=0;i<10;i++){const q=io(seg(t,.25+i*.09,1.7+i*.09)),an=i*36-90+L(150,0,io(seg(t,1.2,3.4)))+Math.max(0,t-3.2)*9,R=46,tx=CX+Math.cos(an*pi/180)*R,ty=CY-28+Math.sin(an*pi/180)*R,x0=LX(i),y0=LY(i),x=L(x0,tx,q)+Math.sin(q*pi)*(i%2?120:-90),y=L(y0,ty,q)+Math.sin(q*pi*2)*46,r=L(i%2?52:-52,an+(1-q)*200,q),l=L(40,112,q),w=L(13,31,q);
   s+=G(x,y,1,r,P(leafD(l,w),hex(C.sageD,i%2?C.paper:C.peachL,seg(t,2.5,3.2)))+(q>.8?P(`M${l*.12},0H${l*.84}`,'none',C.peachD,3,`opacity="${f(seg(t,2.6,3.3))}"`):''))}
  if(t>3)s+=O(CX,CY-28,20*sp(t,3.1,9,110),C.paper)+O(CX,CY-28,9*sp(t,3.3,9,110),C.peachD);
+ if(t>3.2)for(let i=0;i<10;i++){const p=((t-3.2)*.22+rnd(i))%1,a=i*36*pi/180+t*.1,R=L(215,345,p);s+=G(CX+Math.cos(a)*R*(1.02),CY+Math.sin(a)*R*.95,.55*Math.sin(p*pi),t*40,P('M0,-24Q4,-4 24,0Q4,4 0,24Q-4,4 -24,0Q-4,-4 0,-24Z',[C.peachD,C.lilacD,C.sageD][i%3]))}
  let h=svg(s);h+=`<div class="ti" style="top:322px;font-size:70px;white-space:nowrap">${words('Ризықты беруші – Алла.',seg(t,.7,1.4))}</div>`;
  h+=['Сен әрекет ет.','Шүкір ет.','Тәуекел ет.'].map((x,i)=>`<div class="ti" style="top:${430+i*70}px;font-size:56px;color:#C9653B">${words(x,seg(t,1.6+i*.6,2.1+i*.6))}</div>`).join('');
  h+=`<div class="ti" style="top:1362px;font-size:50px;text-align:center">${words('Кейін қайта оқып шығу үшін сақтап қой',seg(t,4,4.8))}</div>`;

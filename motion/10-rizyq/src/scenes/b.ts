@@ -62,12 +62,13 @@ export function s8(v,t){const got=seg(v,5.2,5.9);let g=bg('#F7E3D3')+O(-190,-20,
  // толқын: пішіні нанға, азыққа айналады
  for(let i=0;i<4;i++){const a=seg(v,2.3+i*.3,3.7+i*.3);if(a>0&&a<1)g+=O(-240,-60,60+a*330,'none',`stroke="${i%2?C.peachD:C.lilacD}" stroke-width="${f(9*(1-a))}" opacity="${f(.8*(1-a))}"`)}
  const ar=draw('M-240,-120C-160,-270 60,-290 170,-60',C.peachD,6,0);g+=ar;
- [[2.7,0],[3.4,1],[4.1,2]].forEach(([s,k])=>{const m=ph(v,s,s+.6),q=ph(v,s+.45,s+1.5);if(m<=0)return;const u=1-q,X=u*u*u*-200+3*u*u*q*-110+3*u*q*q*0+q*q*q*[-18,72,166][k],Y=u*u*u*-190+3*u*u*q*-225+3*u*q*q*-205+q*q*q*[164,152,158][k];const it=[()=>bread(),()=>groc(),()=>G(0,0,.9,0,teaBowl(.8))][k]();
+ [[2.7,0],[3.4,1],[4.1,2]].forEach(([s,k])=>{const m=ph(v,s,s+.6),q=ph(v,s+.45,s+1.5);if(m<=0)return;const u=1-q,X=u*u*u*-200+3*u*u*q*-110+3*u*q*q*0+q*q*q*[-18,72,166][k],Y=u*u*u*-190+3*u*u*q*-165+3*u*q*q*-120+q*q*q*[164,152,158][k];const it=[()=>bread(),()=>groc(),()=>G(0,0,.9,0,teaBowl(.8))][k]();
   g+=G(X,Y,L(1.35,k==1?.92:1.05,q)*L(.4,1,m),Math.sin(q*pi)*(k-1)*14,O(0,0,64*(1-q),C.paper,`opacity="${f(.9*(1-q))}"`)+`<g opacity="${f(seg(m,.3,.9))}">`+it+'</g>'+O(0,0,64*(1-m*.2),'none',`stroke="${C.peachD}" stroke-width="7" opacity="${f(1-m)}"`))});
+ if(got>0)for(let i=0;i<4;i++){const p=(t*.42+i/4)%1;g+=G(170+i*46+Math.sin(p*6+i)*10,-60-p*190,.9*Math.sin(p*pi)*got,Math.sin(t*3+i)*12,hrt(13,[C.peachD,C.lilacD,C.paper,C.peachD][i]))}
  if(got>0)g+=G(238,-120,sp(v,5.4,9,100),Math.sin(t*2)*6,hrt(24,C.peachD))+twk(8,18,150,370,-200,-100,got,t,[C.paper,C.peachD]);
  return g}
 // ---- 09 жұмыс үстелі → жайнамаз
-export function s9(v,t){const cl_=ph(v,2.7,3.3),aw=ph(v,3.4,4.3),un=ph(v,4,5.6),su=seg(v,3.8,5.4),sw=Math.sin(t*1.15)*11;let g=bg(hex('#D9CBB9','#F2DDC4',su))+[...Array(8)].map((_,i)=>RR(-450+i*124,-320,54,480,0,C.paper,'opacity=".18"')).join('');
+export function s9(v,t){const cl_=ph(v,2.7,3.3),aw=ph(v,3.4,4.3),un=ph(v,4,5.6),su=seg(v,3.8,5.4),sw=Math.sin(t*1.5)*17;let g=bg(hex('#D9CBB9','#F2DDC4',su))+[...Array(8)].map((_,i)=>RR(-450+i*124,-320,54,480,0,C.paper,'opacity=".18"')).join('');
  g+=P('M-470,96H470V320H-470Z',hex('#A98468','#D3A27C',su))+[0,1,2,3].map(i=>P(`M-470,${124+i*46+i*i*4}H470`,'none','#8E6B50',3,'opacity=".35"')).join('')+RR(-470,86,940,14,0,C.paper);
  // терезе
  g+=G(-215,-104,1,0,RR(-134,-160,268,284,12,C.paper)+clip('M-116,-142H116V106H-116Z',RR(-120,-150,240,270,0,hex('#B9C4D6','#FBE2B8',su))+O(L(-30,20,su),L(60,-40,su),46,hex(C.lilacL,C.peachD,su))+P('M-120,60Q-40,10 40,56T120,40V110H-120Z',hex(C.lilacD,C.sageD,su))+cloud(-40+t*5,-90,.5,C.paper,.9))+P('M0,-142V106M-116,-20H116','none',C.paper,10)+RR(-150,118,300,16,8,C.paper));
@@ -108,7 +109,7 @@ export function s10(v,t){const su=ph(v,0,2.2),ev=ph(v,4.4,6.4);let g=bg(hex(hex(
  const bx=(K,q)=>{const n=cl(q)*(K.length-1),i=Math.min(K.length-2,Math.floor(n)),u=n-i,k=j=>K[cl(j,0,K.length-1)],[a,b,c,d]=[k(i-1),k(i),k(i+1),k(i+2)];return[0,1].map(z=>.5*(2*b[z]+(c[z]-a[z])*u+(2*a[z]-5*b[z]+4*c[z]-d[z])*u*u+(3*b[z]-a[z]-3*c[z]+d[z])*u*u*u))};
  const H0=[NX+70,NY-62],K1=[H0,[-150,-150],[-40,-60],[14,118]],K2=[[14,118],[90,-20],[190,-60],[238,134]],K3=[[238,134],[190,-70],[20,-190],[-140,-150],H0];
  const a1=ph(v,1.9,3),a2=ph(v,3.35,4.2),a3=ph(v,4.75,6.1);let K=K1,q=a1;if(a2>0){K=K2;q=a2}if(a3>0){K=K3;q=a3}
- const p=bx(K,q),fly=(q>.01&&q<.985),dx=bx(K,q+.02)[0]-bx(K,q-.02)[0],dy=bx(K,q+.02)[1]-bx(K,q-.02)[1],fc=a3>.02&&a3<.97?-1:1,peck=(v>3.05&&v<3.35)||(v>4.25&&v<4.7)?Math.abs(Math.sin((v)*13))*26:0,open=wait?ph(v,1.45,1.8):0,fl=fly?Math.sin(t*17)*.85+.15:wait?L(.08,1,open)*(1-.0):.08,tl=fly?cl(dy*fc*fc*.5,-24,24)*1:peck;
+ const p=bx(K,q),fly=(q>.01&&q<.985),dx=bx(K,q+.02)[0]-bx(K,q-.02)[0],dy=bx(K,q+.02)[1]-bx(K,q-.02)[1],fc=a3>.02&&a3<.97?-1:1,peck=(v>3.05&&v<3.35)||(v>4.25&&v<4.7)?Math.abs(Math.sin((v)*13))*26:v>6.25?Math.abs(Math.sin((v-6.25)*7))*16:0,open=wait?ph(v,1.45,1.8):0,fl=fly?Math.sin(t*17)*.85+.15:wait?L(.08,1,open)*(1-.0):.08,tl=fly?cl(dy*fc*fc*.5,-24,24)*1:peck;
  // ұшу ізі
  if(fly){let tr='';for(let i=1;i<14;i++){const z=bx(K,q-i*.022);if(q-i*.022>0)tr+=O(z[0],z[1],3.4,C.paper,`opacity="${f(.9-i*.06)}"`)}g+=tr}
  g+=G(p[0],p[1]+(wait?Math.sin(t*2.4)*2-open*8:0),1,0,birdB(.96,fl===0?.05:fl,fc,v>4.5&&v<6.35?1:0,tl));

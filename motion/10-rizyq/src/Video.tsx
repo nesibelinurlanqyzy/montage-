@@ -21,7 +21,7 @@ const Safe: React.FC = () => <div className="safe" />;
 export const STARTS = SC.reduce<number[]>((a, s) => [...a, a[a.length - 1] + s.dur], [INTRO]);
 const TRANS = 0.55;
 const Part: React.FC<{k: number; t: number}> = ({k, t}) => {
-  const r = k === 0 ? intro(t) : k === 11 ? outro(t) : scene(k - 1, t);
+  const r = k === 0 ? intro(t) : k === 11 ? outro(t + 0.35) : scene(k - 1, t);
   const th = k > 0 && k < 11 ? SC[k - 1].th : 'cream';
   return (
     <AbsoluteFill style={{background: r.bg}}>
