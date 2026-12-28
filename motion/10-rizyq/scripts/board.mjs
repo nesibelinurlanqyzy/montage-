@@ -1,0 +1,21 @@
+import fs from 'fs';import {createRequire} from 'module';import {pathToFileURL} from 'url';import path from 'path';
+const {chromium}=createRequire(process.env.NODE_PATH+'/')('playwright');
+import SP,{COMP,SRC} from './spec.mjs';
+const [dir,out]=process.argv.slice(2);const src=fs.readFileSync('src/data.ts','utf8');
+const js=src.replace(/export type[^\n]*\n/,'').replace(/export const/g,'const').replace(/: Scene\[\]/,'').replace('(s: any): Scene','(s)').replace('reduce(','reduce(');
+const {SC,INTRO,OUTRO,TOTAL}=new Function(js+';return{SC,INTRO,OUTRO,TOTAL}')();
+const im=n=>pathToFileURL(path.resolve(dir,n+'.jpg')).href,p2=n=>String(n).padStart(2,'0'),pub=pathToFileURL(path.resolve('public')).href;
+const D=[INTRO,...SC.map(s=>s.dur),OUTRO],mm=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`,sec=x=>String(+x.toFixed(1)).replace('.',',')+' сек';
+const css=`@font-face{font-family:Lora;src:url(${pub}/Lora.ttf);font-weight:400 700}@font-face{font-family:Onest;src:url(${pub}/Onest.ttf);font-weight:100 900}*{box-sizing:border-box}body{margin:0;background:#F7EFE1;color:#1B352C;font:400 25px/1.4 Onest}
+.p{width:1240px;padding:56px 58px 50px;page-break-after:always}.h{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:26px}h1{font:700 58px/1.1 Lora;margin:0}.r{text-align:right;font-weight:650;font-size:30px}.r small{display:block;font-weight:400;font-size:23px;color:#5E7168}
+.g{display:grid;gap:20px}img{width:100%;display:block;border-radius:20px}figure{margin:0}figcaption{text-align:center;font-weight:600;margin-top:10px;font-size:23px}dl{display:grid;grid-template-columns:200px 1fr;gap:13px 22px;margin:30px 0 0}dt{color:#A34F2B;font-weight:650}dd{margin:0}.s{color:#5E7168;font-size:21px}`;
+const fig=(n,c)=>`<figure><img src="${im(n)}"><figcaption>${c}</figcaption></figure>`,row=(a,b,c='')=>b?`<dt>${a}</dt><dd class="${c}">${b}</dd>`:'';
+const N=['Мұқаба',...SC.map((_,i)=>p2(i+1)),'Финал'];
+const ov=`<div class="p" id="ov" style="width:1640px"><div class="h"><h1>Ризықты бөгейтін 10 әдет</h1><div class="r">${mm(TOTAL)}<small>12 кадр · 1080×1920 · 30 FPS</small></div></div><div class="g" style="grid-template-columns:repeat(4,1fr)">${N.map((n,k)=>fig(k==0?'cover':k==11?'11c':p2(k)+'e',`${n} · ${sec(D[k])}`)).join('')}</div></div>`;
+let t=0;const pages=N.map((n,k)=>{const s=SC[k-1],a=t;t+=D[k];const F=k==0?[['00a','Есіктер шығады'],['cover','Есіктер ашылады'],['00x','Ауысу']]:k==11?[['11a','Жапырақтар ұшады'],['11b','Оюға айналады'],['11c','Соңғы кадр']]:[[p2(k)+([1,8,10].includes(k)?'a':'b'),'1. Басы'],[p2(k)+'c','2. Өзгеріс'],[p2(k)+'e','3. Толық кадр'],[p2(k)+'x','4. Ауысу']];
+ return`<div class="p"><div class="h"><h1>${k>0&&k<11?'Кадр '+n:n}</h1><div class="r">${sec(D[k])}<small>${mm(a)} – ${mm(t)}</small></div></div><div class="g" style="grid-template-columns:repeat(4,1fr)">${F.map(f=>fig(...f)).join('')}</div><dl>`+(s?row('Тақырып',s.q)+row('Негізгі ой',s.d)+s.v.map(v=>row(/хадис/.test(v[1])?'Хадис':'Аят',`«${v[0]}»<br><b>${v[1]}</b>${v[2]?' · үзінді':''}`)).join('')+row('Кеңес',s.k)+row('Дереккөзі',SRC[k]+(/аят/.test(s.v.map(v=>v[1]).join())?' Аят аудармасы: ҚМДБ, qoran.kz.':''),'s')+(k==7?row('Телефондағы мәтін','Нағашым · Қалайсың? Үйдегілер аман ба? · Аманбыз, шүкір!'):k==2?row('Телефондағы мәтін','Баланс · 12 400 ₸ → 9 150 ₸ → 6 300 ₸ → 3 700 ₸'):k==9?row('Телефондағы мәтін','Намаз уақыты'):''):k==0?row('Мәтін','Ризықты бөгейтін<br>10 әдет'):row('Мәтін','Ризықты беруші – Алла.<br>Сен әрекет ет. Шүкір ет. Тәуекел ет.<br>Кейін қайта оқып шығу үшін сақтап қой'))
+ +row('Композиция',COMP[k==0?0:k==11?2:1])+row('Қозғалыс',SP[k][1])+row('Эффектілер',SP[k][2])+row('Дыбыс',SP[k][3])+row('Ауысу',SP[k][4])+'</dl></div>'});
+const b=await chromium.launch();const f=dir+'/board.html';fs.writeFileSync(f,`<!DOCTYPE html><meta charset=utf-8><style>${css}</style>${ov}${pages.join('')}`);
+const pg=await b.newPage({viewport:{width:1640,height:1200},deviceScaleFactor:1.3});await pg.goto(pathToFileURL(path.resolve(f)).href);await pg.evaluate(()=>document.fonts.ready);
+await pg.locator('#ov').screenshot({path:out+'/10-rizyq_raskadrovka.jpg',type:'jpeg',quality:88});
+const el=await pg.locator('.p').all();for(let i=1;i<el.length;i++)await el[i].screenshot({path:`${dir}/pg${p2(i)}.jpg`,type:'jpeg',quality:86});await b.close();console.log('жалпы',mm(TOTAL));

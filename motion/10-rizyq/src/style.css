@@ -1,0 +1,16 @@
+*{box-sizing:border-box}.f{font-family:Onest;overflow:hidden}
+.w{display:inline-block}
+.q{position:absolute;left:80px;width:640px;font:700 55px/1.16 Lora;letter-spacing:-.5px}
+.num{position:absolute;width:200px;text-align:right;font:500 italic 150px/1 Lora}
+.ds{position:absolute;left:80px;width:850px;top:1236px;font:600 46px/1.3 Onest}
+.col{position:absolute;left:80px;width:850px;top:1072px}
+.card{border-radius:34px;padding:26px 38px 24px;color:#1B352C;box-shadow:0 10px 24px rgba(27,53,44,.1)}
+.v{font:500 42px/1.27 Lora}.nt{color:#6E7F76;font-style:italic}
+.src{margin-top:12px;display:flex;gap:18px;align-items:center;font:600 30px/1.2 Onest;color:#A34F2B}.src b{font-weight:650}
+.src i{font-style:normal;font-weight:500;font-size:26px;color:#1F4438;background:#D5DFCB;border-radius:20px;padding:4px 18px 6px}
+.tip{display:flex;gap:22px;align-items:center;margin-top:22px;font:600 37px/1.22 Onest}.tip svg{flex:none}
+.ti{position:absolute;left:80px;width:850px;font-family:Lora;font-weight:700;line-height:1.16;color:#1B352C;letter-spacing:-.5px}
+.tw{color:#C9653B;transform-origin:0 60%;font-size:1.05em}.tw b{font-size:1.9em;line-height:1}
+.at{position:absolute;left:0;width:1010px;text-align:center;top:1538px;font:500 29px/1.2 Onest;letter-spacing:.3px}
+.safe{position:absolute;left:60px;top:240px;width:890px;height:1280px;border:4px dashed #E0218A}
+.ds,.tip div,.q{text-wrap:balance}
