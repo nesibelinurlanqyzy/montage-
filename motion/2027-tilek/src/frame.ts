@@ -53,7 +53,7 @@ const ORD=[0,1,2,3,6,5,4];
 export const DTXT=['Аллам, алдағы күндерімде','мен қалағанды ғана емес,','мен үшін қайырлы болғанды','нәсіп ет. Әмин.'];
 export function dua(t){const bg=hex(C.cream,'#BFCDB1',io(seg(t,2.6,5.4)));let s=bgF(bg)+O(505,1080,L(0,392,out(seg(t,3.2,5))),hex(C.peachL,'#D5DFCB',seg(t,3.2,5)),'opacity=".75"');
  const spin=Math.max(0,t-4.4)*4;
- for(let i=0;i<7;i++){const q=sp(t,i*.13,12,110),m=io(seg(t,2.5+ORD.indexOf(i)*.1,4+ORD.indexOf(i)*.1));if(q<=0)continue;const n=ORD.indexOf(i),a=n*360/7-90+spin,R=172,tx=505+Math.cos(a*pi/180)*R,ty=1080+Math.sin(a*pi/180)*R;
+ for(let i=0;i<7;i++){const q=sp(t,-.1+i*.1,12,110),m=io(seg(t,2.5+ORD.indexOf(i)*.1,4+ORD.indexOf(i)*.1));if(q<=0)continue;const n=ORD.indexOf(i),a=n*360/7-90+spin,R=172,tx=505+Math.cos(a*pi/180)*R,ty=1080+Math.sin(a*pi/180)*R;
   const x=L(DP[i][0],tx,m),y=L(DP[i][1],ty,m)-Math.sin(m*pi)*60+Math.sin(t*1.5+i)*6*(1-m),pts=lin(mix(blob(i,104,104,.03),leafP(296,82),m)),col=[C.sageD,C.peachD,C.green3,C.lilacD,C.sageD,C.peachD,C.lilacD][n],bt=1+.02*Math.sin(t*2+n)*seg(t,5,5.5);
   s+=G(x,y,q*bt,m*a,S(P(pts,C.paper,C.paper,L(12,0,m)))+(m<.75?clip(pts,G(0,0,.215,-m*a,G(-505,-ZY[i],1,0,IL[i](DV[i],t*.6)))):'')+(m>.2?P(pts,col,'none',0,`opacity="${seg(m,.2,.75).toFixed(2)}"`)+draw('M-124,0H112',C.cream,5,seg(t,4.2,5),'opacity=".75"')+[-60,-15,30,70].map(z=>draw(`M${z},0l30,-26M${z},0l30,26`,C.cream,3.5,seg(t,4.4,5.1),'opacity=".6"')).join(''):''))}
  if(t>4)s+=G(505,1080,sp(t,4.1,9,90),spin*-2,S(P(lin(scal(12,54,54,.07)),C.peach))+O(0,0,34,C.paper)+[...Array(8)].map((_,i)=>O(Math.cos(i*pi/4)*20,Math.sin(i*pi/4)*20,5,C.peachD)).join('')+O(0,0,7,C.peachD));
@@ -62,15 +62,15 @@ export function dua(t){const bg=hex(C.cream,'#BFCDB1',io(seg(t,2.6,5.4)));let s=
  return{bg,h,sub:'#475E50'}}
 // ---- соңғы шақыру: карточкалар → гүл шоғы, бос карточка күтіп тұр
 const KW=['Береке','Денсаулық','Иман','Амандық','Тыныштық','Қайырлы несібе'],KP=[[212,790,-5],[505,768,3],[798,792,-3],[212,930,4],[505,912,-3],[798,934,5]],FP=[[268,850],[416,772],[590,764],[744,846],[356,930],[656,934]];
-export function cta(t){let s=bgF('#FAE3D3')+G(505,1050,1,0,P(lin(scal(9,L(0,440,sp(t,.1,15,70)),L(0,400,sp(t,.1,15,70)),.035)),C.cream)),b='';
+export function cta(t){let s=bgF('#FAE3D3')+G(505,1050,1,0,P(lin(scal(9,L(0,440,sp(t,-.1,15,80)),L(0,400,sp(t,-.1,15,80)),.035)),C.cream)),b='';
  const cx=505,cy=1150;
- KW.forEach((w,i)=>{const q=sp(t,.45+i*.42,11,120);if(q<=0)return;const m=io(seg(t,4.7+i*.09,5.9+i*.09)),[x,y,r]=KP[i],[X,Y]=FP[i],col=[C.peachD,C.lilacD,C.paper,C.peach,C.lilac,C.peachD][i],cc=[C.paper,C.peach,C.peachD,C.peachD,C.paper,C.peach][i];
+ KW.forEach((w,i)=>{const q=sp(t,.15+i*.42,11,120);if(q<=0)return;const m=io(seg(t,4.7+i*.09,5.9+i*.09)),[x,y,r]=KP[i],[X,Y]=FP[i],col=[C.peachD,C.lilacD,C.paper,C.peach,C.lilac,C.peachD][i],cc=[C.paper,C.peach,C.peachD,C.peachD,C.paper,C.peach][i];
   const sw=Math.sin(t*1.4+i)*7*m,px=L(x,X,m)+sw,py=L(y,Y,m)+Math.sin(t*1.8+i)*4;
   if(m>.3){const g=seg(m,.3,1);b+=draw(`M${cx},${cy}Q${f(L(cx,X,.35))},${f(L(cy,Y,.6))} ${f(X+sw)},${f(Y)}`,C.sageD,10,g);const lx=L(cx,X,.62),ly=L(cy,Y,.52);b+=G(lx,ly,back(seg(t,5.6+i*.08,6.3+i*.08)),X<cx?-150+i*5:-30-i*5,P(leafD(78,20),i%2?C.sage:C.sageD)+P('M8,0H60','none',C.sageL,3))}
   const shp=lin(mix(rrP(272,106),scal(7,62,62,.13),m));
-  b+=G(px,py,q*(1-m*.05),r*(1-m)+m*Math.sin(t+i)*6,S(P(shp,hex(C.paper,col,m)))+(m<.5?(()=>{const wp=seg(t,.7+i*.42,1.35+i*.42);return clip(`M-136,-53H${f(L(-130,136,wp))}V53H-136Z`,T(0,13,w,w.length>9?32:42,C.green2,'middle','Lora',600,`font-style="italic" opacity="${f(1-m*2)}"`))})():flower(76*seg(m,.5,1),col,cc,seg(m,.5,1),7)))});
+  b+=G(px,py,q*(1-m*.05),r*(1-m)+m*Math.sin(t+i)*6,S(P(shp,hex(C.paper,col,m)))+(m<.5?(()=>{const wp=seg(t,.45+i*.42,1.1+i*.42);return clip(`M-136,-53H${f(L(-130,136,wp))}V53H-136Z`,T(0,13,w,w.length>9?32:42,C.green2,'middle','Lora',600,`font-style="italic" opacity="${f(1-m*2)}"`))})():flower(76*seg(m,.5,1),col,cc,seg(m,.5,1),7)))});
  // бос карточка
- const bq=sp(t,3.1,12,95);if(bq>0){const hv=Math.sin(t*2.6),on=Math.floor(t*1.9)%2==0;b+=G(cx,1238+Math.sin(t*1.3)*4,bq,-1.5,S(RR(-292,-112,584,224,24,C.paper))+RR(-274,-94,548,188,16,'none',`stroke="${C.peach}" stroke-width="4" stroke-dasharray="14 14"`)+P('M-216,40H216','none',C.sageL,5)+(on?RR(-212,-38,7,64,3,C.peachD):'')+G(-150+hv*10,20-Math.abs(Math.sin(t*5.2))*10,.95,38,P('M0,0L-12,-34H12Z','#F0C6A4')+P('M0,0L-5,-14H5Z',C.green)+RR(-12,-196,24,164,3,C.peachD)+P('M4,-190V-38','none',C.peach,5)+RR(-12,-212,24,18,0,C.sage)+RR(-12,-232,24,24,8,C.lilacD)));}
+ const bq=sp(t,2.95,12,95);if(bq>0){const hv=Math.sin(t*2.6),on=Math.floor(t*1.9)%2==0;b+=G(cx,1238+Math.sin(t*1.3)*4,bq,-1.5,S(RR(-292,-112,584,224,24,C.paper))+RR(-274,-94,548,188,16,'none',`stroke="${C.peach}" stroke-width="4" stroke-dasharray="14 14"`)+P('M-216,40H216','none',C.sageL,5)+(on?RR(-212,-38,7,64,3,C.peachD):'')+G(-150+hv*10,20-Math.abs(Math.sin(t*5.2))*10,.95,38,P('M0,0L-12,-34H12Z','#F0C6A4')+P('M0,0L-5,-14H5Z',C.green)+RR(-12,-196,24,164,3,C.peachD)+P('M4,-190V-38','none',C.peach,5)+RR(-12,-212,24,18,0,C.sage)+RR(-12,-232,24,24,8,C.lilacD)));}
  s+=b+wind(t,seg(t,5.6,6.6),700,1450,7,8)+twk(9,71,90,920,720,1100,seg(t,6,7.2),t,[C.peachD,C.lilacD,C.paper],[[210,800,690,1080]]);
  let h=svg(s);h+=`<div class="ti" style="top:312px;font-size:76px;line-height:1.12">${words('2027',seg(t,.05,.3),'pk')} ${words('жылға бір тілегіңді жазшы.',seg(t,.1,.8))}</div>`;
  h+=`<div class="d" style="top:506px;font-size:47px;color:#1B352C"><div>${words('Бір-біріміздің дұғамызға',seg(t,.9,1.5))}</div><div>${words('«Әмин» дейік.',seg(t,1.3,1.8))}</div></div>`;
