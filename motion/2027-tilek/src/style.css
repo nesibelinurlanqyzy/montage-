@@ -1,0 +1,9 @@
+*{box-sizing:border-box}.f{font-family:Onest;overflow:hidden}
+.w{display:inline-block}
+.q{position:absolute;left:80px;top:348px;width:600px;font:700 64px/1.13 Lora;letter-spacing:-.6px;text-wrap:balance}
+.num{position:absolute;width:200px;text-align:right;font:500 italic 156px/1 Lora}
+.d{position:absolute;left:80px;width:850px;font:600 47px/1.28 Onest;white-space:nowrap}
+.ti{position:absolute;left:80px;width:850px;font-family:Lora;font-weight:700;color:#1B352C;letter-spacing:-.6px}
+.pk{color:#D9703F}
+.at{position:absolute;left:0;width:1010px;text-align:center;top:1538px;font:500 29px/1.2 Onest;letter-spacing:.3px}
+.safe{position:absolute;left:60px;top:240px;width:890px;height:1280px;border:4px dashed #E0218A}

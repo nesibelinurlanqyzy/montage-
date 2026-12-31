@@ -1,0 +1,19 @@
+// node --no-warnings scripts/board.mjs <stillsDir> <outDir>
+import fs from 'fs';import {createRequire} from 'module';import {pathToFileURL} from 'url';import path from 'path';
+const {chromium}=createRequire(process.env.NODE_PATH+'/')('playwright');
+import SP from './spec.mjs';import {SC,INTRO,DUA,CTA,TOTAL} from '../src/data.ts';
+const [dir,out]=process.argv.slice(2),im=n=>pathToFileURL(path.resolve(dir,n+'.jpg')).href,p2=n=>String(n).padStart(2,'0'),pub=pathToFileURL(path.resolve('public')).href;
+const D=[INTRO,...SC.map(s=>s.dur),DUA,CTA],mm=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`,sec=x=>String(+x.toFixed(1)).replace('.',',')+' сек';
+const TX=['2027 жылы Алладан<br>тек ақша сұрама…',...SC.map(s=>`<b>${s.q}</b><br>${s.d.join(' ')}`),'Аллам, алдағы күндерімде мен қалағанды ғана емес, мен үшін қайырлы болғанды нәсіп ет. Әмин.','<b>2027 жылға бір тілегіңді жазшы.</b><br>Бір-біріміздің дұғамызға «Әмин» дейік.'];
+const EX={0:'31 желтоқсан 2026 · 2027',3:'Серуендеу · Саяхаттау · Жақындарым',5:'Астағфируллаһ',9:'Береке · Денсаулық · Иман · Амандық · Тыныштық · Қайырлы несібе'};
+const FR=[['00a','00b','cover','00e'],...SC.map((_,i)=>['a','b','d','e'].map(k=>p2(i+1)+k)),['08a','08c','08d','08e'],['09a','09b','09d','09e']];FR[3]=['03a','03b','03c','03e'];FR[6]=['06a','06b','06d','06e'];FR[4]=['04a','04b','04c','04e'];
+const css=`@font-face{font-family:Lora;src:url(${pub}/Lora.ttf);font-weight:400 700}@font-face{font-family:Onest;src:url(${pub}/Onest.ttf);font-weight:100 900}*{box-sizing:border-box}body{margin:0;background:#F5EDDF;color:#1B352C;font:400 26px/1.4 Onest}
+.p{width:1240px;padding:56px 58px 50px}.h{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:26px;gap:30px}h1{font:700 56px/1.1 Lora;margin:0}.r{text-align:right;font-weight:650;font-size:30px;white-space:nowrap}.r small{display:block;font-weight:400;font-size:23px;color:#5E7168}
+.g{display:grid;gap:20px}img{width:100%;display:block;border-radius:20px}figure{margin:0}figcaption{text-align:center;font-weight:600;margin-top:10px;font-size:25px}dl{display:grid;grid-template-columns:200px 1fr;gap:14px 22px;margin:30px 0 0}dt{color:#A34F2B;font-weight:650}dd{margin:0}`;
+const fig=(n,c)=>`<figure><img src="${im(n)}"><figcaption>${c}</figcaption></figure>`,row=(a,b)=>b?`<dt>${a}</dt><dd>${b}</dd>`:'';
+const ov=`<div class="p" id="ov" style="width:1960px"><div class="h"><h1>2027 жылы Алладан тек ақша сұрама…</h1><div class="r">${mm(TOTAL)}<small>10 көрініс · 1080×1920 · 30 FPS</small></div></div><div class="g" style="grid-template-columns:repeat(5,1fr)">${SP.map((s,k)=>fig(k==0?'cover':p2(k)+'e',`${s[0]} · ${sec(D[k])}`)).join('')}</div></div>`;
+let t=0;const pages=SP.map((s,k)=>{const a=t;t+=D[k];return`<div class="p"><div class="h"><h1>${k>0&&k<8?'Көрініс '+s[0]:s[0]}</h1><div class="r">${sec(D[k])}<small>${mm(a)} – ${mm(t)}</small></div></div><div class="g" style="grid-template-columns:repeat(4,1fr)">${FR[k].map((n,j)=>fig(n,['1. Басы','2. Өзгеріс','3. Дамуы','4. Соңы'][j])).join('')}</div><dl>`+row('Мәтін',TX[k])+row('Суреттегі жазу',EX[k])+['Композиция','Иллюстрация','Қозғалыс','Эффектілер','Дыбыс','Ауысу'].map((n,j)=>row(n,s[j+1])).join('')+'</dl></div>'});
+const b=await chromium.launch(),f=dir+'/board.html';fs.writeFileSync(f,`<!DOCTYPE html><meta charset=utf-8><style>${css}</style>${ov}${pages.join('')}`);
+const pg=await b.newPage({viewport:{width:1960,height:1200},deviceScaleFactor:1.3});await pg.goto(pathToFileURL(path.resolve(f)).href);await pg.evaluate(()=>document.fonts.ready);
+await pg.locator('#ov').screenshot({path:out+'/2027-tilek_raskadrovka.jpg',type:'jpeg',quality:88});
+const el=await pg.locator('.p').all();for(let i=1;i<el.length;i++)await el[i].screenshot({path:`${dir}/pg${p2(i)}.jpg`,type:'jpeg',quality:86});await b.close();console.log('жалпы',mm(TOTAL));
